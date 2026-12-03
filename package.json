@@ -26,8 +26,7 @@
   },
   "devDependencies": {
     "electron": "^45.6.0",
-    "electron-builder": "^26.18.0",
-    "electron-reload": "^2.0.0-alpha.1"
+    "electron-builder": "^26.18.0"
   },
   "allowScripts": {
     "electron@36.9.5": true
