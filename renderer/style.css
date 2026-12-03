@@ -1,0 +1,124 @@
+:root {
+  --ink: #e9e2d3;
+  --ash: #9a9283;
+  --brass: #c7a66a;
+  --brass-dim: #6f5c3a;
+  --panel: rgba(17, 14, 13, 0.9);
+  --warn: #c9694f;
+  --serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --sans: "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: transparent; overflow: hidden; }
+body { font-family: var(--sans); color: var(--ink); font-size: 14px; line-height: 1.45; user-select: none; }
+
+#panel {
+  width: 360px;
+  padding: 14px 16px 12px;
+  background: var(--panel);
+  border: 3px solid var(--brass);
+  border-radius: 3px;
+}
+
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+h1 { margin: 0; font: 600 21px/1.15 var(--serif); letter-spacing: 0.01em; }
+#meta { display: flex; gap: 10px; color: var(--ash); font-size: 12px; white-space: nowrap; }
+#meta .lvl { color: var(--brass); }
+#meta .lvl.over { color: var(--warn); }
+#meta .lvl.good { color: #7fb069; }
+
+#boxTitle { margin: 0 0 8px; font: 600 12px var(--sans); color: var(--ash); }
+body[data-panel="objectives"] #boxTitle { display: none; }
+body:not([data-panel="objectives"]) #head,
+body:not([data-panel="objectives"]) #status,
+body:not([data-panel="objectives"]) #picker,
+body:not([data-panel="objectives"]) #zoneList { display: none; }
+body[data-panel="optional"] .list li { color: #cfc7b6; }
+body[data-panel="optional"] .list li::before { border: 1px solid var(--brass); }
+body[data-panel="objectives"] .list li::before { background: var(--brass); }
+body[data-panel="notes"] .list { display: none; }
+body[data-panel="notes"] #notes { margin: 0; color: var(--ink); font-size: 14px; }
+#emptyHint { display: none; margin: 0; color: var(--ash); font-size: 12px; }
+body.move.empty #emptyHint { display: block; }
+
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { position: relative; padding: 3px 0 3px 20px; }
+.list li::before { content: ""; position: absolute; left: 3px; top: 0.72em; width: 7px; height: 7px; transform: rotate(45deg); }
+
+#notes { margin: 10px 0 0; color: var(--ash); font-size: 12.5px; }
+#status { margin: 8px 0 0; font-size: 11.5px; color: var(--ash); }
+#status.bad { color: var(--warn); }
+#status:empty { display: none; }
+
+/* Move mode: the panel becomes draggable. Its controls live in their own window (controls.html),
+   so nothing is added to the panel and its size stays the same. The outline is drawn inside the
+   panel because the window is exactly panel-sized and would clip it. */
+body.move #panel { -webkit-app-region: drag; outline: 1px dashed var(--brass); outline-offset: -5px; user-select: none; }
+
+/* Notes edit mode: swap the display for the editor. */
+#notesEditor { display: none; }
+body.notes #notesEditor { display: block; }
+body.notes #view { display: none; }
+body.notes #panel { outline: 1px dashed var(--brass); outline-offset: -5px; }
+
+#picker { display: flex; gap: 4px; }
+#zoneSearch {
+  flex: 1; min-width: 0; padding: 5px 8px; user-select: text; -webkit-user-select: text;
+  font: 600 14px var(--sans); color: var(--ink); background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--brass-dim); border-radius: 2px; outline: none;
+}
+#zoneSearch:focus { border-color: var(--brass); }
+#zoneToggle, #toolbar button {
+  font: 600 12px var(--sans); color: var(--ink); background: transparent; cursor: pointer;
+  border: 1px solid var(--brass-dim); border-radius: 2px; padding: 3px 9px;
+}
+#zoneToggle:hover, #toolbar button:hover, #toolbar button.on { border-color: var(--brass); }
+#toolbar button.on { background: rgba(199, 166, 106, 0.18); color: var(--brass); }
+
+/* In flow (not floating) so the auto-sized window grows to fit it. */
+#zoneList {
+  list-style: none; margin: 4px 0 0; padding: 0; max-height: 168px; overflow-y: auto;
+  background: rgba(10, 8, 7, 0.96); border: 1px solid var(--brass-dim); border-radius: 2px;
+}
+#zoneList[hidden] { display: none; }
+#zoneList li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 8px; cursor: pointer; }
+#zoneList li small { color: var(--ash); font-size: 11px; white-space: nowrap; }
+#zoneList li.active { background: rgba(199, 166, 106, 0.2); }
+#zoneList li.empty { color: var(--ash); cursor: default; }
+#zoneList::-webkit-scrollbar { width: 8px; }
+#zoneList::-webkit-scrollbar-thumb { background: var(--brass-dim); border-radius: 4px; }
+
+#toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 8px 0; }
+#toolbar .sz-s { font-size: 10px; }
+#toolbar .sz-l { font-size: 16px; line-height: 1; }
+.colorgroup { display: inline-flex; gap: 2px; }
+#colorA { display: inline-block; line-height: 1.1; border-bottom: 3px solid var(--picked, #e9e2d3); }
+#colorPick { width: 22px; height: 24px; padding: 0; background: none; border: 1px solid var(--brass-dim); border-radius: 2px; cursor: pointer; }
+#toolbar .reset { margin-left: auto; color: var(--warn); border-color: var(--warn); }
+
+/* Rich text, used by both the saved notes and the editor. */
+.rich { word-wrap: break-word; }
+.rich ul, .rich ol { margin: 0 0 6px; padding-left: 20px; }
+.rich li::marker { color: var(--brass); }
+/* <font size> from the editor; 3 is the normal size. Attribute selectors work under the CSP, inline styles would not. */
+.rich font[size="1"] { font-size: 10px; }
+.rich font[size="2"] { font-size: 12px; }
+.rich font[size="3"] { font-size: 14px; }
+.rich font[size="4"] { font-size: 17px; }
+.rich font[size="5"] { font-size: 20px; }
+.rich font[size="6"] { font-size: 25px; }
+.rich font[size="7"] { font-size: 32px; }
+.rich p, .rich div { margin: 0 0 6px; }
+#rich {
+  min-height: 120px; max-height: 280px; overflow-y: auto; padding: 8px 10px; outline: none;
+  user-select: text; -webkit-user-select: text; cursor: text;
+  background: rgba(0, 0, 0, 0.3); border: 1px solid var(--brass-dim); border-radius: 2px;
+}
+#rich:focus { border-color: var(--brass); }
+#rich:empty::before { content: attr(data-placeholder); color: var(--ash); }
+#rich::-webkit-scrollbar { width: 8px; }
+#rich::-webkit-scrollbar-thumb { background: var(--brass-dim); border-radius: 4px; }
+
+#sizeInput { width: 52px; padding: 3px 4px; user-select: text; -webkit-user-select: text; font: 600 12px var(--sans); color: var(--ink); background: rgba(0, 0, 0, 0.35); border: 1px solid var(--brass-dim); border-radius: 2px; outline: none; }
+#sizeInput:focus { border-color: var(--brass); }

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'">
+  <title>PoE 2 Zone Overlay</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="panel">
+    <!-- Display mode -->
+    <h2 id="boxTitle"></h2>
+
+    <!-- Display mode -->
+    <div id="view">
+      <header id="head">
+        <h1 id="zone">Waiting for a zone</h1>
+        <div id="meta"></div>
+      </header>
+
+      <ul id="items" class="list"></ul>
+      <p id="notes" hidden></p>
+      <div id="custom" class="rich" hidden></div>
+      <p id="emptyHint">Empty. Fill it in notes edit mode.</p>
+    </div>
+
+    <!-- Notes edit mode -->
+    <section id="notesEditor">
+      <div id="picker">
+        <input id="zoneSearch" type="text" placeholder="Search zones…" autocomplete="off" spellcheck="false"
+               role="combobox" aria-expanded="false" aria-controls="zoneList" aria-label="Zone">
+        <button id="zoneToggle" type="button" aria-label="Show all zones">&#9662;</button>
+      </div>
+      <ul id="zoneList" role="listbox" hidden></ul>
+
+      <div id="toolbar">
+        <button type="button" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+        <button type="button" data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+        <button type="button" data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+        <span class="colorgroup">
+          <button type="button" id="applyColor" title="Apply text color to selection"><span id="colorA">A</span></button>
+          <input type="color" id="colorPick" value="#e9e2d3" title="Choose text color" aria-label="Text color">
+        </span>
+        <input type="number" id="sizeInput" min="8" max="60" step="1" value="14" title="Text size in px: select text, then press Enter" aria-label="Text size in pixels">
+        <button type="button" id="resetZone" class="reset" hidden>Reset to default</button>
+      </div>
+
+      <div id="rich" class="rich" contenteditable="true" spellcheck="false"></div>
+    </section>
+
+    <p id="status"></p>
+  </main>
+  <script src="sanitize.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

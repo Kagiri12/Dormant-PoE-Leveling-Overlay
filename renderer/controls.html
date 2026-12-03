@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'">
+  <title>Overlay controls</title>
+  <link rel="stylesheet" href="controls.css">
+</head>
+<body>
+  <main id="bar">
+    <div class="row">
+      <span class="hint">Drag the overlay to move it</span>
+      <button id="lock" type="button">Lock</button>
+    </div>
+    <div class="row">
+      <label for="opacity">Opacity</label>
+      <input id="opacity" type="range" min="20" max="100" step="5" value="90">
+      <output id="opacityVal">90%</output>
+    </div>
+    <div class="row">
+      <span>Size</span>
+      <span class="sizer">
+        <button id="smaller" type="button" aria-label="Smaller">A-</button>
+        <button id="larger" type="button" aria-label="Larger">A+</button>
+      </span>
+      <output id="scaleVal">100%</output>
+    </div>
+  </main>
+  <script src="controls.js"></script>
+</body>
+</html>

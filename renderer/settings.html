@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'">
+  <title>Settings</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <h1>Hotkeys</h1>
+  <label>Edit zone notes <button id="notes" type="button"></button></label>
+  <label>Move mode <button id="move" type="button"></button></label>
+  <h1 class="sub">Character</h1>
+  <label>Character name <input id="char" type="text" maxlength="40" spellcheck="false" placeholder="your character"></label>
+  <label>Character level <input id="level" type="number" min="1" max="100" step="1" placeholder="auto"></label>
+  <p id="msg"></p>
+  <div class="row"><button id="save" type="button">Save</button></div>
+  <script src="settings.js"></script>
+</body>
+</html>

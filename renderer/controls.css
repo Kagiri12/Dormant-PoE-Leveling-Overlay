@@ -1,0 +1,28 @@
+:root {
+  --ink: #e9e2d3;
+  --ash: #9a9283;
+  --brass: #c7a66a;
+  --brass-dim: #6f5c3a;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: transparent; overflow: hidden; }
+body { font: 12px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--ink); user-select: none; }
+
+#bar {
+  width: 340px; padding: 8px 12px;
+  background: rgba(17, 14, 13, 0.96);
+  border: 1px dashed var(--brass); border-radius: 3px;
+}
+.row { display: flex; align-items: center; gap: 10px; min-height: 26px; }
+.row > label, .row > span:first-child { width: 52px; color: var(--ash); }
+.row .hint { width: auto; flex: 1; color: var(--brass); }
+output { width: 40px; text-align: right; color: var(--ash); font-variant-numeric: tabular-nums; }
+
+input[type="range"] { flex: 1; min-width: 0; accent-color: var(--brass); cursor: pointer; }
+
+button {
+  font: 600 12px "Segoe UI", system-ui, sans-serif; color: var(--ink); background: transparent;
+  border: 1px solid var(--brass-dim); border-radius: 2px; padding: 1px 10px; cursor: pointer;
+}
+button:hover, button:focus-visible { border-color: var(--brass); outline: none; }
+.sizer { display: flex; flex: 1; gap: 4px; }
