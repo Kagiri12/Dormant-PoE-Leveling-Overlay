@@ -48,3 +48,4 @@ data/zones.json    zone objectives
 ```
 
 This reads a log file and draws a separate window. It does not touch game memory or input.
+"# Dormant-PoE-Leveling-Overlay" 
