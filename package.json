@@ -1,6 +1,6 @@
 {
-  "name": "Dormant PoE Leveling Overlay",
-  "version": "0.1.0",
+  "name": "dormant-poe-leveling-overlay",
+  "version": "0.1.1",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
