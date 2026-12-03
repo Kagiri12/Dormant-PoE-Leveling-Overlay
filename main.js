@@ -2,6 +2,7 @@ const {
   app, BrowserWindow, globalShortcut, ipcMain, Tray, Menu, dialog, nativeImage, screen,
 } = require('electron');
 const fs = require('fs');
+const { checkForUpdate } = require('./src/updater');
 const path = require('path');
 
 const { LogTailer, readTailLines } = require('./src/logTailer');
@@ -53,8 +54,8 @@ function createWindow(panel) {
   const pos = config.get('boxes')[panel];
   const startH = Math.round(box[panel].height * scale);
   const win = new BrowserWindow({
-    x: pos.x,
-    y: Number.isFinite(pos.bottom) ? pos.bottom - startH : pos.y, // placed exactly by place() once loaded
+    x: pos ? pos.x : STACK_X,
+    y: pos ? pos.bottom - startH : 200, // placed exactly by layoutAll() once loaded
     width: Math.round(BASE_WIDTH * scale),
     height: startH,
     transparent: true,
@@ -78,12 +79,13 @@ function createWindow(panel) {
   win.setAlwaysOnTop(true, 'screen-saver');
   win.setIgnoreMouseEvents(true, { forward: true });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'), { query: { panel } });
-  win.once('ready-to-show', () => keepOnScreen(panel));
+  win.once('ready-to-show', () => layoutAll());
 
   win.on('will-move', (e, newBounds) => {
     box[panel].applied = null;
+    if (!box[panel].dragging) beginDrag(panel);
     const display = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
-    const p = clampToDisplay(newBounds, display);
+    const p = blockedBy(panel, win.getBounds(), clampToDisplay(newBounds, display));
     if (p.x === newBounds.x && p.y === newBounds.y) return;
     e.preventDefault();
     win.setPosition(p.x, p.y);
@@ -97,7 +99,19 @@ function createWindow(panel) {
     config.setBox(panel, x, y + win.getSize()[1]); // anchor = bottom-left corner
   };
 
-  win.on('moved', () => { clearTimeout(saveTimer); savePosition(); keepOnScreen(panel); });
+  win.on('moved', () => {
+    clearTimeout(saveTimer);
+    box[panel].dragging = false;
+    savePosition();
+    layoutAll(panel); // the box you just dropped keeps priority; the others make room
+    // If the drop overlapped another box, remember where it ended up instead.
+    const [x, y] = win.getPosition();
+    const bottom = y + win.getSize()[1];
+    const a = config.get('boxes')[panel];
+    if (a && (a.x !== x || a.bottom !== bottom)) config.setBox(panel, x, bottom);
+    dockAfterDrop(panel); // boxes left touching each other stay touching from now on
+    layoutAll();
+  });
 
   win.on('move', () => {
     if (panel === 'objectives') positionControls();
@@ -110,7 +124,7 @@ function fitWindow(panel) {
   const win = wins[panel];
   if (!win) return;
   win.webContents.setZoomFactor(config.get('scale'));
-  place(panel);
+  layoutAll();
   if (panel === 'objectives') positionControls();
 }
 
@@ -118,6 +132,7 @@ const fitAll = () => PANELS.forEach(fitWindow);
 
 // Empty boxes are hidden in display mode; move and notes mode show all three.
 function syncVisibility() {
+  layoutAll(); // the set of visible boxes decides the stack, so lay out before showing
   for (const p of PANELS) {
     const w = wins[p];
     if (!w) continue;
@@ -140,35 +155,175 @@ function clampToDisplay(rect, display) {
   };
 }
 
-// Each box is anchored by its bottom-left corner: when its content gets taller or shorter it
-// grows or shrinks upward and the bottom edge stays put. Only the screen edges move it, and it
-// returns to the saved anchor as soon as there is room again (the anchor is never overwritten
-// by a clamp, only by the user dragging).
-function anchorOf(panel, height) {
-  const pos = config.get('boxes')[panel];
-  if (Number.isFinite(pos.bottom)) return pos;
-  // Older configs stored the top edge. Convert once the real height is known, so the box does not jump.
-  if (!box[panel].measured) return { x: pos.x, bottom: pos.y + height };
-  config.setBox(panel, pos.x, pos.y + height);
-  return config.get('boxes')[panel];
+// Boxes behave like solid objects while you drag: moving toward another visible box stops at
+// contact, and the box keeps sliding along the free axis. Works on distance, not on steps, so a
+// fast mouse movement cannot jump over a thin box.
+function blockedBy(panel, cur, target) {
+  const others = PANELS.filter((q) => q !== panel && wins[q] && wins[q].isVisible())
+    .map((q) => wins[q].getBounds());
+  const sharesRows = (a, b) => a.y < b.y + b.height && b.y < a.y + a.height;
+  const sharesCols = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width;
+
+  let x = target.x;
+  for (const o of others) {
+    if (!sharesRows(cur, o)) continue;
+    if (x > cur.x && o.x >= cur.x + cur.width) x = Math.min(x, o.x - cur.width);
+    else if (x < cur.x && o.x + o.width <= cur.x) x = Math.max(x, o.x + o.width);
+  }
+  const moved = { ...cur, x };
+  let y = target.y;
+  for (const o of others) {
+    if (!sharesCols(moved, o)) continue;
+    if (y > cur.y && o.y >= cur.y + cur.height) y = Math.min(y, o.y - cur.height);
+    else if (y < cur.y && o.y + o.height <= cur.y) y = Math.max(y, o.y + o.height);
+  }
+  return { x, y };
 }
 
-function place(panel) {
-  const win = wins[panel];
-  if (!win) return;
+// Layout rules:
+// - A box you have moved is anchored by its bottom-left corner: taller or shorter content grows or
+//   shrinks it upward, and only a screen edge can push it (the saved anchor itself is not changed).
+// - Boxes you have not moved are stacked by default, top to bottom: objectives, optional, notes.
+//   Only visible boxes take space in the stack. If the stack is too tall for the screen it moves
+//   down, and if it still does not fit the rest continues in a second column.
+// - Boxes never overlap: a colliding box is pushed up (or below if there is no room above).
+const GAP = 8;             // space between stacked boxes, in screen pixels
+const STACK_X = 20;        // default stack: distance from the left edge of the primary display
+const STACK_BOTTOM = 0.55; // default stack: bottom edge, as a fraction of the screen height
+
+const overlaps = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width
+  && a.y < b.y + b.height && b.y < a.y + a.height;
+const clampPos = (r) => ({ ...r, ...clampToDisplay(r, screen.getDisplayMatching(r)) });
+
+// ---- docking: boxes you leave touching (top edge against bottom edge) stay touching ----
+// config.docks[A] = { to: B, gap: 0 } means A sits directly above B. A follows B's top edge, so it
+// stays flush however the heights change, and it drops into B's place when B is hidden.
+const SNAP = 3; // pixels: how close counts as "touching" when you drop a box
+
+// Dragging a box away: boxes that were docked on top of it stay where they are.
+function beginDrag(panel) {
+  box[panel].dragging = true;
+  for (const [a, d] of Object.entries(config.get('docks'))) {
+    if (d.to === panel && wins[a]) {
+      const b = wins[a].getBounds();
+      config.setBox(a, b.x, b.y + b.height);
+      config.removeDock(a);
+    }
+  }
+  config.removeDock(panel);
+}
+
+function dockAfterDrop(panel) {
+  const r = wins[panel].getBounds();
+  const freeze = (q) => { // a docked box needs a fixed anchor of its own
+    if (config.get('boxes')[q]) return;
+    const b = wins[q].getBounds();
+    config.setBox(q, b.x, b.y + b.height);
+  };
+  const leadsTo = (from, target) => { // would linking create a loop?
+    for (let q = from, i = 0; q && i < 5; i++) {
+      if (q === target) return true;
+      q = (config.get('docks')[q] || {}).to;
+    }
+    return false;
+  };
+  for (const q of PANELS) {
+    if (q === panel || !wins[q] || !wins[q].isVisible()) continue;
+    const b = wins[q].getBounds();
+    if (!(r.x < b.x + b.width && b.x < r.x + r.width)) continue; // must share columns
+    if (Math.abs(r.y + r.height - b.y) <= SNAP && !leadsTo(q, panel)) {
+      freeze(q);
+      config.setDock(panel, q, 0); // the dropped box sits right above q
+    } else if (Math.abs(b.y + b.height - r.y) <= SNAP && !leadsTo(panel, q)) {
+      freeze(q);
+      config.setDock(q, panel, 0); // q sits right above the dropped box
+    }
+  }
+}
+
+// `first` (the box just dropped by the user) is placed before the others, so it keeps its spot.
+function layoutAll(first) {
   const s = config.get('scale');
   const width = Math.round(BASE_WIDTH * s);
-  const height = Math.max(40, Math.round(box[panel].height * s));
-  const a = anchorOf(panel, height);
-  const want = { x: a.x, y: a.bottom - height, width, height };
-  const p = clampToDisplay(want, screen.getDisplayMatching(want));
-  const b = win.getBounds();
-  if (b.x === p.x && b.y === p.y && b.width === width && b.height === height) return;
-  box[panel].applied = { x: p.x, y: p.y };
-  win.setBounds({ x: p.x, y: p.y, width, height }); // one call, so there is no flicker
-}
+  const heightOf = (p) => Math.max(40, Math.round(box[p].height * s));
+  const saved = config.get('boxes');
+  const live = PANELS.filter((p) => wins[p]);
+  const active = live.filter((p) => mode !== 'display' || !box[p].empty);
+  const work = screen.getPrimaryDisplay().workArea;
 
-const keepOnScreen = place;
+  // 1. Where each box wants to be. Boxes you moved sit at their anchor, or hang off the box they are docked to.
+  const docks = config.get('docks');
+  const rects = {};
+  const memo = {};
+  const savedRect = (p, depth = 0) => {
+    if (memo[p]) return memo[p];
+    const a = saved[p];
+    const h = heightOf(p);
+    const d = docks[p];
+    let bottom = a.bottom;
+    if (d && saved[d.to] && wins[d.to] && depth < 3) {
+      const q = savedRect(d.to, depth + 1);
+      bottom = active.includes(d.to) ? q.y - d.gap : q.y + q.height; // hidden partner: take its place
+    }
+    return (memo[p] = clampPos({ x: a.x, y: bottom - h, width, height: h }));
+  };
+  for (const p of live) if (saved[p]) rects[p] = savedRect(p);
+
+  // Default stack: objectives, optional, notes from top to bottom, so it is built from the bottom up.
+  const stack = [...PANELS].reverse().filter((p) => live.includes(p) && !saved[p] && active.includes(p));
+  const baseX = work.x + STACK_X;
+  let base = work.y + Math.round(work.height * STACK_BOTTOM);
+  const total = stack.reduce((n, p) => n + heightOf(p) + GAP, -GAP);
+  base = Math.min(Math.max(base, work.y + total), work.y + work.height); // lower the stack if it would not fit
+  let x = baseX;
+  let bottom = base;
+  let inColumn = 0;
+  for (const p of stack) {
+    const h = heightOf(p);
+    if (inColumn > 0 && bottom - h < work.y) { x += width + GAP; bottom = base; inColumn = 0; } // no room: next column
+    rects[p] = clampPos({ x, y: bottom - h, width, height: h });
+    bottom -= h + GAP;
+    inColumn++;
+  }
+  for (const p of live) { // hidden boxes only need a valid size and position
+    if (!rects[p]) rects[p] = clampPos({ x: baseX, y: base - heightOf(p), width, height: heightOf(p) });
+  }
+
+  for (const p of live) if (box[p].dragging) rects[p] = wins[p].getBounds(); // never fight the user's hand
+
+  // 2. Resolve overlaps among the visible boxes, lowest first.
+  const bottomOf = (p) => rects[p].y + rects[p].height;
+  // Boxes you placed keep their spot before the default stack does (and `first` before all).
+  const rank = (p) => (p === first ? 0 : saved[p] ? 1 : 2);
+  const order = [...active].sort((a, b) => rank(a) - rank(b) || bottomOf(b) - bottomOf(a));
+  const placed = [];
+  for (const p of order) {
+    let r = rects[p];
+    for (let i = 0; i < 4; i++) {
+      const hit = placed.find((q) => overlaps(r, q));
+      if (!hit) break;
+      const tries = [
+        { ...r, y: hit.y - GAP - r.height },   // above
+        { ...r, y: hit.y + hit.height + GAP }, // below
+        { ...r, x: hit.x + hit.width + GAP },  // right
+        { ...r, x: hit.x - GAP - r.width },    // left
+      ].map(clampPos);
+      r = tries.find((t) => !placed.some((q) => overlaps(t, q))) || tries[0];
+    }
+    rects[p] = r;
+    placed.push(r);
+  }
+
+  // 3. Apply, one call per window so nothing flickers.
+  for (const p of live) {
+    const r = rects[p];
+    if (box[p].dragging) continue;
+    const b = wins[p].getBounds();
+    if (b.x === r.x && b.y === r.y && b.width === r.width && b.height === r.height) continue;
+    box[p].applied = { x: r.x, y: r.y };
+    wins[p].setBounds(r);
+  }
+}
 
 // ---------- move-mode controls (own window, so the overlay itself never changes size) ----------
 
@@ -276,9 +431,13 @@ function findLogPath() {
   return LOG_CANDIDATES.find((p) => fs.existsSync(p)) || null;
 }
 
-async function chooseLogFile() {
-  const res = await dialog.showOpenDialog({
-    title: 'Select Path of Exile 2 Client.txt (inside the game folder, logs)',
+// Opens a file picker (inside the settings window when given) and starts reading the chosen log.
+async function chooseLogFile(parent) {
+  const gameFolder = [findLogPath() && path.dirname(path.dirname(findLogPath())),
+    ...LOG_CANDIDATES.map((c) => path.dirname(path.dirname(c)))].find((d) => d && fs.existsSync(d));
+  const res = await dialog.showOpenDialog(parent || null, {
+    title: 'Select Path of Exile 2 Client.txt (inside the game folder, in logs)',
+    defaultPath: gameFolder,
     properties: ['openFile'],
     filters: [{ name: 'Client.txt', extensions: ['txt'] }],
   });
@@ -287,12 +446,18 @@ async function chooseLogFile() {
   await startTailing();
 }
 
+ipcMain.handle('logpath-get', () => ({ path: findLogPath() }));
+ipcMain.handle('logpath-browse', async () => {
+  await chooseLogFile(settingsWin);
+  return { path: findLogPath() };
+});
+
 async function startTailing() {
   if (tailer) { tailer.stop(); tailer = null; }
 
   const logPath = findLogPath();
   if (!logPath) {
-    setStatus({ ok: false, text: 'Client.txt not found. Use the tray menu: Choose Client.txt.' });
+    setStatus({ ok: false, text: 'Client.txt not found. Open Settings from the tray icon and set its location.' });
     return;
   }
 
@@ -357,12 +522,40 @@ function rebuildTrayMenu() {
       click: (item) => { config.set('hideWhenUnfocused', item.checked); syncVisibility(); } },
     { type: 'separator' },
     { label: 'Settings…', click: openSettings },
-    { label: 'Choose Client.txt…', click: chooseLogFile },
+    { label: 'Reset box positions', click: () => { config.resetBoxes(); layoutAll(); positionControls(); } },
     { label: 'Reload zone data', click: () => { zoneDb.load(); pushZone(); } },
+    { label: 'Check for update…', click: () => runUpdateCheck(true) },
     { label: 'Open data folder', click: () => require('electron').shell.openPath(app.getPath('userData')) },
     { type: 'separator' },
     { label: 'Quit', click: () => app.quit() },
   ]));
+}
+
+// ---------- updates ----------
+
+let checkingUpdate = false;
+
+// manual = true: the user asked, so always answer. Otherwise (startup) stay silent unless there is an update.
+async function runUpdateCheck(manual) {
+  if (checkingUpdate) return;
+  checkingUpdate = true;
+  try {
+    const r = await checkForUpdate(app.getVersion());
+    if (r.ok && r.updateAvailable) {
+      const { response } = await dialog.showMessageBox({
+        type: 'info', title: 'Update available', buttons: ['Download', 'Later'], defaultId: 0, cancelId: 1,
+        message: `Version ${r.latest} is available.`,
+        detail: `You are running version ${r.current}.`,
+      });
+      if (response === 0) require('electron').shell.openExternal(r.url);
+    } else if (manual) {
+      await dialog.showMessageBox(r.ok
+        ? { type: 'info', title: 'Check for update', message: 'You are up to date.', detail: `Version ${r.current} is the latest release.` }
+        : { type: 'warning', title: 'Check for update', message: 'Could not check for updates.', detail: r.error });
+    }
+  } finally {
+    checkingUpdate = false;
+  }
 }
 
 function createTray() {
@@ -444,18 +637,40 @@ function registerHotkeys(hk) {
 function openSettings() {
   if (settingsWin) { settingsWin.focus(); return; }
   settingsWin = new BrowserWindow({
-    width: 400, height: 380, title: 'Settings', autoHideMenuBar: true, resizable: false,
+    width: 470, height: 620, useContentSize: true, show: false,
+    title: 'Settings', autoHideMenuBar: true, resizable: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload-settings.js'),
       contextIsolation: true, nodeIntegration: false, sandbox: true,
     },
   });
   settingsWin.loadFile(path.join(__dirname, 'renderer', 'settings.html'));
+  // Size the window to the page so everything fits without a scroll bar.
+  settingsWin.webContents.once('did-finish-load', async () => {
+    await fitSettings();
+    if (settingsWin) settingsWin.show();
+  });
   settingsWin.on('closed', () => {
     settingsWin = null;
     if (hotkeysSuspended) { hotkeysSuspended = false; registerHotkeys(config.get('hotkeys')); }
   });
 }
+
+async function fitSettings() {
+  if (!settingsWin) return;
+  try {
+    const h = await settingsWin.webContents.executeJavaScript(
+      'Math.ceil(document.documentElement.scrollHeight)');
+    const { workArea } = screen.getDisplayMatching(settingsWin.getBounds());
+    const height = Math.max(200, Math.min(h, workArea.height - 40));
+    const [w] = settingsWin.getContentSize();
+    settingsWin.setContentSize(w, height);
+  } catch (_) { /* window closed meanwhile */ }
+}
+
+ipcMain.on('settings-fit', (e) => {
+  if (settingsWin && e.sender === settingsWin.webContents) fitSettings();
+});
 
 // While a new key is being captured the app's own global hotkeys are off, so pressing a
 // current hotkey is captured instead of triggering it.
@@ -545,13 +760,19 @@ app.whenReady().then(async () => {
 
   // `screen` can only be used once the app is ready.
   for (const ev of ['display-added', 'display-removed', 'display-metrics-changed']) {
-    screen.on(ev, () => { PANELS.forEach(keepOnScreen); positionControls(); });
+    screen.on(ev, () => { layoutAll(); positionControls(); });
   }
 
   registerHotkeys(config.get('hotkeys'));
 
   startFocusWatch();
   await startTailing();
+
+  // First launch after install: open the settings window so the hotkeys and character can be set up.
+  // (The settings file is written on this first start, so this only ever happens once.)
+  if (config.isFirstRun) openSettings();
+
+  runUpdateCheck(false); // silent unless a newer release exists
 });
 
 app.on('will-quit', () => { globalShortcut.unregisterAll(); if (watcher) watcher.stop(); });

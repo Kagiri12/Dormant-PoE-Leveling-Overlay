@@ -1,4 +1,4 @@
-body { font: 14px "Segoe UI", sans-serif; background: #15120f; color: #e9e2d3; margin: 0; padding: 18px; }
+body { font: 14px "Segoe UI", sans-serif; background: #15120f; color: #e9e2d3; margin: 0; padding: 18px; overflow: hidden; }
 h1 { font-size: 16px; margin: 0 0 14px; color: #c7a66a; }
 label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 button { font: inherit; color: inherit; background: #221d18; border: 1px solid #6f5c3a; border-radius: 3px; padding: 4px 12px; min-width: 120px; cursor: pointer; }
@@ -11,3 +11,11 @@ h1.sub { margin-top: 18px; }
 input { font: inherit; color: inherit; background: #221d18; border: 1px solid #6f5c3a; border-radius: 3px; padding: 4px 8px; width: 190px; }
 input:focus { border-color: #c7a66a; outline: none; }
 #level { width: 80px; }
+
+.hint { margin: 0 0 8px; font-size: 12.5px; color: #9a9283; }
+b { color: #e9e2d3; font-weight: 600; }
+code { font: 12px Consolas, monospace; color: #e9e2d3; word-break: break-all; }
+.example { margin: 0 0 8px; font-size: 12.5px; color: #9a9283; }
+.path { margin: 0 0 8px; padding: 6px 8px; background: #221d18; border: 1px solid #6f5c3a; border-radius: 3px; font: 12px Consolas, monospace; word-break: break-all; }
+.path.bad { color: #c9694f; }
+.row.left { text-align: left; margin-bottom: 10px; }

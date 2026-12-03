@@ -1,0 +1,76 @@
+Boxes you haven't moved now sit in a stack, and no two boxes can overlap. I tested the layout logic against a fake screen: the default stack, growth, hiding a box and dropping one onto another all ended with no overlap. I haven't run it in the actual Electron app.
+
+Default stack
+
+Order: Objectives at the bottom, Optional above it and Notes above that. This is the reverse of reading order, because the stack's bottom edge stays fixed and everything grows upward.
+Visible boxes only: Empty boxes take no space, so the stack closes up around them. Anything above the box that changed shifts up or down with it.
+Starting position: Left edge 20px from the screen edge, bottom edge at 55% of the screen height. Change STACK_X and STACK_BOTTOM in main.js to move it.
+
+No overlap
+
+Dragging: A box you just dropped keeps its spot, and the others move out of the way, pushed up or below if there's no room above.
+Your saved spot: A pushed box returns to where you placed it as soon as there's room again, so nothing you positioned is overwritten by a push.
+Edge case: If the boxes together are taller than the screen, they can't all fit, and some overlap or get cut off.
+
+What else changed
+
+Saved positions cleared once: Positions saved by the earlier version are cleared the first time you run this one (layoutVersion in config.json), so you'll see the new stack straight away. You'll need to move any boxes you'd placed again.
+Reset box positions: The tray menu has a new item that puts everything back in the default stack.
+Moved boxes stay put: A box you've moved no longer follows the stack.
+
+
+Boxes now stop when they touch each other while you drag, instead of passing through and being pushed away after you let go. I tested the collision logic on its own with made-up box sizes, but I haven't dragged boxes in the actual app, so how it feels is untested.
+
+Contact: Dragging a box toward another stops it at the edge.
+Sliding: If you keep pulling diagonally, it slides along the other box's edge, like a solid object against a wall.
+Fast movements: A fast mouse flick can't jump over a box. The movement is checked by distance, not by small steps, and in the test a 900px jump still stopped at contact.
+Hidden boxes: Only visible boxes block you. In display mode an empty box is hidden and doesn't get in the way, and in move mode all three are visible.
+
+Everything else from the last change still applies: the default stack, boxes returning to your saved spot after being pushed, and the Reset box positions tray item. The earlier push-away logic is still there for content growth, since a box can't be dragged into another when its own content gets taller.
+
+
+The default order is now objectives at the top, then optional, then notes at the bottom. I also changed how the stack handles tall boxes. I tested the layout logic with fake box sizes, but I haven't run it in the app.
+
+Overlap in edit mode
+
+My guess at the cause: in the notes edit mode all three boxes turn into editors, which are much taller. The stack's top box ran off the top of the screen, got pushed back down and landed on the box below it.
+
+Now:
+
+Stack fitting: If the stack is too tall, the whole stack moves down so it fits.
+Second column: If it still doesn't fit, the remaining boxes continue in a second column to the right.
+Collision fallback: A colliding box tries above, below, right and left in turn, and takes the first spot that is free.
+Test results: Three 420px editors and three 700px editors both ended with no overlap. Three 100/80/60px boxes in the default stack also stay clear of each other.
+
+I only simulated the layout. If boxes can still overlap while you drag in move mode (F8), tell me which mode and what you did, because the drag blocking is a separate piece of code.
+
+Default order
+
+Since the stack is anchored at the bottom, the box below sets where the ones above sit. When notes appear or disappear, optional and objectives shift up or down with them, which didn't happen with the previous order.
+
+Boxes you leave touching now stay touching when the next zone changes their content or which boxes are showing. I checked this with a simulation of a docked pair going through growth and hiding, but I haven't run it in the app.
+
+Docking: When you drop a box with its top or bottom edge within 3px of another box's edge (and the two share some horizontal range), the app records that the upper box sits directly on the lower one with a gap of 0. Dragging a box against another normally stops it at contact, so this happens naturally.
+Content changes: The upper box follows the lower box's top edge. In the test, a docked pair kept a gap of 0 when the upper box grew, when the lower box grew, and when the lower box was hidden and shown again.
+A hidden box: The box above takes its place and drops down to where the hidden box's bottom edge was. It goes back up when the box reappears.
+Pulling a box out: Dragging a box out of a pair unlinks it. Boxes that were docked on top of it stay where they are.
+Priority: Boxes you've placed now take priority over the default stack when space runs out, so a default-stack box is the one that gets pushed aside.
+Side by side: This only covers stacking. Boxes placed side by side already stay put when content changes, because they're anchored by their bottom-left corners.
+Reset: "Reset box positions" in the tray also clears all docking.
+
+
+The settings window now opens by itself the very first time the app is started. I tested the first-launch detection on a temporary folder (first start true, second start false) but haven't opened the window in the real app.
+
+Detection: The app checks whether config.json exists in its data folder. On the first start it doesn't, so isFirstRun is true. The file is written right away during that first start, so the window never opens automatically again, even if the user closes it without saving.
+Existing users: You and anyone who already has a config.json won't see it. To test it yourself, delete config.json in %APPDATA%\Dormant PoE Leveling Overlay and start the app.
+What it opens: The same Settings window as the tray item, with the hotkeys and character fields.
+
+
+
+The Client.txt chooser now lives in the Settings window, at the top above the hotkeys. It checks for syntax errors, but I haven't opened the window to see how it looks or run the file picker.
+
+Current location: The section shows the path the app is using, or "Not found yet" in red if it hasn't found the file.
+Browse button: "Browse for Client.txt" opens a file picker on top of the Settings window. It starts in the game folder when it can find one. Your choice applies right away, without pressing Save.
+Examples for non-technical users: The section explains what the file is and shows both default locations (Steam and standalone), as full paths. It also says where to look if the game is installed somewhere else: in Steam, right-click Path of Exile 2, then Manage, then Browse local files.
+Tray menu: I removed the "Choose Client.txt…" item. The overlay's "not found" message now tells people to open Settings from the tray icon.
+First launch: This works together with the first-launch window, so a new user sees the log section straight away.
