@@ -88,6 +88,7 @@ document.getElementById('save').addEventListener('click', async () => {
   const res = await window.settings.save({ ...keys }, character, level);
   msg.className = res.ok ? 'ok' : '';
   msg.textContent = res.ok ? 'Saved.' : res.error;
+  window.settings.fit();
   if (res.ok) { loaded.name = name; loaded.level = lvl; }
 });
 
@@ -98,3 +99,12 @@ window.settings.getCharacter().then((c) => {
   nameEl.value = c.name;
   levelEl.value = c.level === null ? '' : String(c.level);
 });
+
+const logEl = document.getElementById('logPath');
+function showLog(p) {
+  logEl.textContent = p || 'Not found yet. Click the button below and select Client.txt.';
+  logEl.className = p ? 'path' : 'path bad';
+  window.settings.fit();
+}
+document.getElementById('browse').addEventListener('click', async () => showLog((await window.settings.browseLog()).path));
+window.settings.getLogPath().then((r) => showLog(r.path));
