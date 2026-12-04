@@ -13,6 +13,7 @@ const { Config } = require('./src/config');
 const { ProfileManager } = require('./src/profiles');
 const { FocusWatcher } = require('./src/focusWatcher');
 const { xpMultiplier } = require('./src/xp');
+const { WeaponTools } = require('./src/weaponTools');
 
 
 const BASE_WIDTH = 360; // CSS pixels at scale 1
@@ -41,6 +42,8 @@ let mode = 'display'; // 'display' (click-through) | 'move' (drag/resize) | 'not
 let current = null; // { areaId, level, name }
 let gameFocused = true; // true until the watcher reports otherwise, so the overlay shows at startup
 let watcher = null;
+let weaponTools;          // hold-key weapon damage / base panels
+let poeFocused = false;   // true only while the game window itself is in front
 let status = { ok: false, text: 'Starting…' };
 let inMenu = false;      // true on the character selection screen
 let menuTimer = null;
@@ -709,6 +712,8 @@ function startFocusWatch() {
   watcher.on('change', ({ pid, title }) => {
     // Our own windows count as "game focused" so edit/move mode never hides itself.
     const next = pid === process.pid || title.trim().toLowerCase() === String(config.get('gameTitle')).toLowerCase();
+    poeFocused = title.trim().toLowerCase() === String(config.get('gameTitle')).toLowerCase();
+    weaponTools.gameFocusChanged();
     if (next === gameFocused) return;
     gameFocused = next;
     syncVisibility();
@@ -735,6 +740,7 @@ function rebuildTrayMenu() {
     { label: 'Reset box positions', click: () => { config.resetBoxes(); layoutAll(); positionControls(); } },
     { label: 'Reload zone data', click: () => { zoneDb.load(); pushZone(); } },
     { label: 'Check for update…', click: () => runUpdateCheck(true) },
+    { label: 'Update weapon bases…', click: () => weaponTools.updateBases() },
     { label: 'Open data folder', click: () => shell.openPath(app.getPath('userData')) },
     { type: 'separator' },
     { label: 'Quit', click: () => app.quit() },
@@ -901,14 +907,17 @@ ipcMain.handle('character-get', () => ({
 
 // `character` and `level` are null when the user did not touch that field.
 ipcMain.handle('settings-save', async (_e, hk, character, level) => {
-  if (!hk || !hk.notes || !hk.move) return { ok: false, error: 'Set both hotkeys.' };
-  if (hk.notes === hk.move) return { ok: false, error: 'Hotkeys must be different.' };
+  const all = ['notes', 'move', 'damage', 'bases'].map((k) => hk && hk[k]);
+  if (all.some((v) => !v)) return { ok: false, error: 'Set all four hotkeys.' };
+  if (new Set(all).size !== all.length) return { ok: false, error: 'Hotkeys must all be different.' };
+  if (!WeaponTools.validKeys(hk)) return { ok: false, error: 'Weapon keys: use an optional Ctrl/Alt/Shift plus a letter, number or F-key.' };
   const old = config.get('hotkeys');
   if (!registerHotkeys(hk)) {
     registerHotkeys(old);
     return { ok: false, error: 'Invalid key, or already used by another app.' };
   }
   config.set('hotkeys', hk);
+  weaponTools.setKeys(hk);
 
   if (typeof character === 'string') {
     const name = character.trim().slice(0, 40);
@@ -959,10 +968,18 @@ ipcMain.handle('notes-reset', (_e, name, boxName) => {
 // ---------- lifecycle ----------
 
 app.whenReady().then(async () => {
-  if (!gotLock) return; // a second copy: do not start anything
+  if (!gotLock) { // a second copy: do not start anything, but say why nothing appeared
+    dialog.showMessageBoxSync({ type: 'info', title: 'Already running', message: 'The overlay is already running. Look for its icon in the system tray.' });
+    return;
+  }
   config = new Config(app.getPath('userData'));
   notes = new NotesStore(app.getPath('userData'));
   profiles = new ProfileManager(config, notes); // opens the active profile's notes file
+  weaponTools = new WeaponTools({
+    config, isGameActive: () => poeFocused,
+    userDir: app.getPath('userData'), bundledDir: path.join(__dirname, 'data'),
+    preload: path.join(__dirname, 'preload-weapon.js'), page: path.join(__dirname, 'renderer', 'weapon.html'),
+  });
   zoneDb = new ZoneDb([
     path.join(__dirname, 'data', 'zones.json'),
     path.join(app.getPath('userData'), 'zones.user.json'), // optional overrides
@@ -979,6 +996,7 @@ app.whenReady().then(async () => {
   registerHotkeys(config.get('hotkeys'));
 
   startFocusWatch();
+  weaponTools.start();
   await startTailing();
 
   // First launch after install: open the settings window so the hotkeys and character can be set up.
@@ -988,6 +1006,6 @@ app.whenReady().then(async () => {
   runUpdateCheck(false); // silent unless a newer release exists
 });
 
-app.on('will-quit', () => { globalShortcut.unregisterAll(); if (watcher) watcher.stop(); });
+app.on('will-quit', () => { globalShortcut.unregisterAll(); if (watcher) watcher.stop(); if (weaponTools) weaponTools.stop(); });
 
 app.on('window-all-closed', () => app.quit());
