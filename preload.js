@@ -13,4 +13,10 @@ contextBridge.exposeInMainWorld('overlay', {
   getZone: (name) => ipcRenderer.invoke('zone-get', name),
   saveNotes: (name, box, html) => ipcRenderer.invoke('notes-save', name, box, html),
   resetNotes: (name, box) => ipcRenderer.invoke('notes-reset', name, box),
+  toggleProfiles: (top) => ipcRenderer.send('profiles-toggle', top),
+  onProfile: (cb) => ipcRenderer.on('profile', (_e, p) => cb(p)),
+  // main asks every box to save pending edits before switching profile, then waits for the answer
+  onFlushNotes: (cb) => ipcRenderer.on('flush-notes', async (_e, token) => {
+    try { await cb(); } finally { ipcRenderer.send('flush-done', token); }
+  }),
 });

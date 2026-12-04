@@ -10,6 +10,8 @@ const DEFAULTS = {
   hotkeys: { notes: 'F7', move: 'F8' },
   playerLevel: null,   // last level seen for your character
   characterName: '',   // empty = accept any level-up line (fine when playing solo)
+  profiles: [],        // extra note profiles: [{ id, name }]; "default" always exists and is not listed
+  activeProfile: 'default',
   hideWhenUnfocused: true,
   gameTitle: 'Path of Exile 2', // exact window title of the game
 };

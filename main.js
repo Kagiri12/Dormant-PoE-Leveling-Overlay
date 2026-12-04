@@ -10,8 +10,10 @@ const { ZoneParser } = require('./src/parser');
 const { ZoneDb } = require('./src/zoneDb');
 const { NotesStore, MAX_HTML, BOXES } = require('./src/notesStore');
 const { Config } = require('./src/config');
+const { ProfileManager } = require('./src/profiles');
 const { FocusWatcher } = require('./src/focusWatcher');
 const { xpMultiplier } = require('./src/xp');
+
 
 const BASE_WIDTH = 360; // CSS pixels at scale 1
 const CONTROLS_WIDTH = 340; // move-mode control window (never scaled, so it stays readable)
@@ -33,11 +35,15 @@ let tailer = null;
 let config;
 let zoneDb;
 let notes;
+let profiles; // ProfileManager: separate sets of zone notes
 let mode = 'display'; // 'display' (click-through) | 'move' (drag/resize) | 'notes' (edit zone notes)
 let current = null; // { areaId, level, name }
 let gameFocused = true; // true until the watcher reports otherwise, so the overlay shows at startup
 let watcher = null;
 let status = { ok: false, text: 'Starting…' };
+let inMenu = false;      // true on the character selection screen
+let menuTimer = null;
+const MENU_DELAY = 1000; // ms to wait before hiding
 
 const LOG_CANDIDATES = [
   'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt',
@@ -114,7 +120,7 @@ function createWindow(panel) {
   });
 
   win.on('move', () => {
-    if (panel === 'objectives') positionControls();
+    if (panel === 'objectives') { positionControls(); positionProfiles(); }
     clearTimeout(saveTimer);
     saveTimer = setTimeout(savePosition, 400);
   });
@@ -125,7 +131,7 @@ function fitWindow(panel) {
   if (!win) return;
   win.webContents.setZoomFactor(config.get('scale'));
   layoutAll();
-  if (panel === 'objectives') positionControls();
+  if (panel === 'objectives') { positionControls(); positionProfiles(); }
 }
 
 const fitAll = () => PANELS.forEach(fitWindow);
@@ -138,7 +144,7 @@ function syncVisibility() {
     if (!w) continue;
     // Display mode: also hide while some other app is in front (optional, see hideWhenUnfocused).
     const focusOk = !config.get('hideWhenUnfocused') || gameFocused;
-    const show = mode !== 'display' || (!box[p].empty && focusOk);
+    const show = mode !== 'display' || (!box[p].empty && focusOk && !inMenu);
     if (show && !w.isVisible()) { w.setAlwaysOnTop(true, 'screen-saver'); w.showInactive(); }
     else if (!show && w.isVisible()) w.hide();
   }
@@ -375,6 +381,7 @@ function setMode(next) {
     w.setIgnoreMouseEvents(!interactive, { forward: true });
   }
   broadcast('mode', mode);
+  if (mode !== 'notes') closeProfiles();
   syncVisibility();
   if (interactive && wins.objectives) wins.objectives.focus();
   if (mode === 'move') showControls(); else hideControls();
@@ -383,6 +390,191 @@ function setMode(next) {
 
 const toggleNotes = () => setMode(mode === 'notes' ? 'display' : 'notes');
 const toggleMove = () => setMode(mode === 'move' ? 'display' : 'move');
+
+// ---------- profiles (separate sets of zone notes) ----------
+
+const PROFILE_WIDTH = 220; // dropdown window (never scaled, like the controls window)
+const PROFILE_GAP = 6;
+let profileWin = null;
+let profileTop = 0;        // top of the toolbar button inside the objectives box, in CSS px
+let profileClosedAt = 0;
+let profileBusy = false;  // a file dialog is open: the dropdown must not close when it loses focus
+
+// The dropdown sits beside the objectives box (right, or left when there is no room), level with the button.
+function positionProfiles() {
+  const win = wins.objectives;
+  if (!win || !profileWin) return;
+  const b = win.getBounds();
+  const [pw, ph] = profileWin.getSize();
+  const d = screen.getDisplayMatching(b).bounds;
+  let x = b.x + b.width + PROFILE_GAP;
+  if (x + pw > d.x + d.width) x = b.x - pw - PROFILE_GAP;
+  x = Math.max(x, d.x);
+  let y = b.y + Math.round(profileTop * config.get('scale'));
+  y = Math.max(d.y, Math.min(y, d.y + d.height - ph));
+  profileWin.setPosition(Math.round(x), Math.round(y));
+}
+
+function openProfiles() {
+  if (profileWin || mode !== 'notes' || !wins.objectives) return;
+  profileWin = new BrowserWindow({
+    width: PROFILE_WIDTH, height: 100,
+    transparent: true, frame: false, resizable: false, // focusable: the name field needs the keyboard
+    skipTaskbar: true, hasShadow: false, alwaysOnTop: true, show: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload-profiles.js'),
+      contextIsolation: true, nodeIntegration: false, sandbox: true,
+    },
+  });
+  profileWin.setAlwaysOnTop(true, 'screen-saver');
+  profileWin.loadFile(path.join(__dirname, 'renderer', 'profiles.html'));
+  profileWin.on('blur', () => { if (!profileBusy) closeProfiles(); }); // a click anywhere else closes it
+  profileWin.on('closed', () => { profileWin = null; profileClosedAt = Date.now(); });
+  // It is shown once the page reports its height (see 'profiles-height').
+}
+
+function closeProfiles() {
+  if (profileWin && !profileWin.isDestroyed()) profileWin.close();
+}
+
+function sendProfilesState() {
+  if (profileWin) profileWin.webContents.send('profiles-state', { profiles: profiles.list(), active: profiles.activeId() });
+}
+
+// Ask every box to save its pending edits, so nothing typed just before a switch lands in the wrong profile.
+let pendingFlush = null;
+function flushNotes() {
+  return new Promise((resolve) => {
+    const wait = new Set(allWins().map((w) => w.webContents.id));
+    if (!wait.size) return resolve();
+    const token = Date.now() + Math.random();
+    const finish = () => { clearTimeout(timer); pendingFlush = null; resolve(); };
+    const timer = setTimeout(finish, 1000); // never get stuck on a window that does not answer
+    pendingFlush = { token, wait, finish };
+    broadcast('flush-notes', token);
+  });
+}
+
+ipcMain.on('flush-done', (e, token) => {
+  if (!pendingFlush || token !== pendingFlush.token) return;
+  pendingFlush.wait.delete(e.sender.id);
+  if (!pendingFlush.wait.size) pendingFlush.finish();
+});
+
+async function changeProfile(action, reload = false) {
+  await flushNotes();
+  const res = action();
+  if (res && res.ok) {
+    pushZone();
+    broadcast('profile', { id: profiles.active().id, name: profiles.active().name, reload });
+    sendProfilesState();
+  }
+  return res;
+}
+
+// Runs a native file dialog on top of the dropdown without the dropdown closing underneath it.
+async function withProfileDialog(show) {
+  profileBusy = true;
+  profileWin.setAlwaysOnTop(false); // a normal window, so the dialog is not hidden behind it
+  try {
+    return await show(profileWin);
+  } finally {
+    profileBusy = false;
+    if (profileWin && !profileWin.isDestroyed()) {
+      profileWin.setAlwaysOnTop(true, 'screen-saver');
+      profileWin.focus();
+    }
+  }
+}
+
+const fromProfiles = (e) => !!profileWin && e.sender === profileWin.webContents;
+
+ipcMain.on('profiles-toggle', (e, top) => {
+  if (!wins.objectives || e.sender !== wins.objectives.webContents) return;
+  if (profileWin) { closeProfiles(); return; }
+  if (Date.now() - profileClosedAt < 250) return; // this click just closed it (the dropdown lost focus)
+  profileTop = typeof top === 'number' && isFinite(top) ? top : 0;
+  openProfiles();
+});
+
+ipcMain.on('profiles-ready', (e) => { if (fromProfiles(e)) sendProfilesState(); });
+
+ipcMain.on('profiles-height', (e, h) => {
+  if (!fromProfiles(e) || typeof h !== 'number' || !isFinite(h)) return;
+  profileWin.setContentSize(PROFILE_WIDTH, Math.max(30, Math.ceil(h)));
+  positionProfiles();
+  if (!profileWin.isVisible()) { profileWin.show(); profileWin.focus(); }
+});
+
+ipcMain.on('profiles-close', (e) => { if (fromProfiles(e)) closeProfiles(); });
+
+ipcMain.handle('profiles-select', async (e, id) => {
+  if (!fromProfiles(e) || typeof id !== 'string') return { ok: false };
+  const res = await changeProfile(() => profiles.select(id));
+  if (res.ok) closeProfiles();
+  return res;
+});
+
+ipcMain.handle('profiles-create', async (e, name, copy) => {
+  if (!fromProfiles(e) || typeof name !== 'string') return { ok: false };
+  const res = await changeProfile(() => profiles.create(name, copy === true));
+  if (res.ok) closeProfiles();
+  return res;
+});
+
+ipcMain.handle('profiles-rename', async (e, id, name) => {
+  if (!fromProfiles(e) || typeof id !== 'string' || typeof name !== 'string') return { ok: false };
+  return changeProfile(() => profiles.rename(id, name));
+});
+
+ipcMain.handle('profiles-reorder', (e, ids) => {
+  if (!fromProfiles(e) || !Array.isArray(ids) || !ids.every((x) => typeof x === 'string')) return { ok: false };
+  const res = profiles.reorder(ids);
+  sendProfilesState();
+  return res;
+});
+
+const PROFILE_FILTERS = [{ name: 'Profile notes (JSON)', extensions: ['json'] }];
+const MAX_IMPORT_BYTES = 10 * 1024 * 1024;
+
+ipcMain.handle('profiles-export', async (e) => {
+  if (!fromProfiles(e)) return { ok: false };
+  await flushNotes();
+  const safe = profiles.active().name.replace(/[\\/:*?"<>|]+/g, '_');
+  const res = await withProfileDialog((w) => dialog.showSaveDialog(w, {
+    title: 'Export profile notes',
+    defaultPath: path.join(app.getPath('documents'), `${safe}.poe-notes.json`),
+    filters: PROFILE_FILTERS,
+  }));
+  if (res.canceled || !res.filePath) return { ok: false, canceled: true };
+  try {
+    fs.writeFileSync(res.filePath, JSON.stringify(profiles.exportData(), null, 2));
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: 'Could not write the file.' };
+  }
+});
+
+ipcMain.handle('profiles-import', async (e) => {
+  if (!fromProfiles(e)) return { ok: false };
+  const res = await withProfileDialog((w) => dialog.showOpenDialog(w, {
+    title: 'Import profile notes', properties: ['openFile'], filters: PROFILE_FILTERS,
+  }));
+  if (res.canceled || !res.filePaths[0]) return { ok: false, canceled: true };
+  let text;
+  try {
+    if (fs.statSync(res.filePaths[0]).size > MAX_IMPORT_BYTES) return { ok: false, error: 'That file is too large.' };
+    text = fs.readFileSync(res.filePaths[0], 'utf8');
+  } catch (err) {
+    return { ok: false, error: 'Could not read the file.' };
+  }
+  return changeProfile(() => profiles.importData(text), true); // replaces this profile's notes
+});
+
+ipcMain.handle('profiles-remove', async (e, id) => {
+  if (!fromProfiles(e) || typeof id !== 'string') return { ok: false };
+  return changeProfile(() => profiles.remove(id));
+});
 
 // ---------- zone tracking ----------
 
@@ -401,6 +593,17 @@ function pushZone() {
 }
 
 function applyEvent(ev) {
+    if (ev.type === 'menu') {
+    if (!inMenu && !menuTimer) {
+      menuTimer = setTimeout(() => { menuTimer = null; inMenu = true; syncVisibility(); }, MENU_DELAY);
+    }
+    return;
+  }
+  if (ev.type === 'generating' || ev.type === 'entered') {
+    clearTimeout(menuTimer);
+    menuTimer = null;
+    if (inMenu) { inMenu = false; syncVisibility(); }
+  }
   if (ev.type === 'generating') {
     current = { areaId: ev.areaId, level: ev.level, name: null };
   } else if (ev.type === 'entered' && current && current.name === null) {
@@ -464,10 +667,16 @@ async function startTailing() {
   // Restore the zone you are currently in from recent history.
   try {
     const parser = new ZoneParser();
+    let menu = false; // is the last thing in the log the character selection screen?
     for (const line of await readTailLines(logPath)) {
       const ev = parser.feed(line);
-      if (ev && ev.type !== 'levelup') applyEvent(ev); // old level-ups must not fill in name and level
+      if (!ev) continue;
+      if (ev.type === 'menu') { menu = true; continue; }
+      if (ev.type === 'generating' || ev.type === 'entered') menu = false;
+      if (ev.type !== 'levelup') applyEvent(ev); // old level-ups must not fill in name and level
     }
+    inMenu = menu;
+    if (menu) syncVisibility();
   } catch (err) {
     console.error('Could not read log history:', err.message);
   }
@@ -574,6 +783,7 @@ ipcMain.on('renderer-ready', (e) => {
   e.sender.send('status', status);
   e.sender.send('mode', mode);
   e.sender.send('zone', zonePayload());
+  e.sender.send('profile', { id: profiles.active().id, name: profiles.active().name });
   fitWindow(p);
 });
 
@@ -750,6 +960,7 @@ ipcMain.handle('notes-reset', (_e, name, boxName) => {
 app.whenReady().then(async () => {
   config = new Config(app.getPath('userData'));
   notes = new NotesStore(app.getPath('userData'));
+  profiles = new ProfileManager(config, notes); // opens the active profile's notes file
   zoneDb = new ZoneDb([
     path.join(__dirname, 'data', 'zones.json'),
     path.join(app.getPath('userData'), 'zones.user.json'), // optional overrides

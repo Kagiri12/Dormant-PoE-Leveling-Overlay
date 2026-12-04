@@ -95,7 +95,10 @@ body.notes #panel { outline: 1px dashed var(--brass); outline-offset: -5px; }
 .colorgroup { display: inline-flex; gap: 2px; }
 #colorA { display: inline-block; line-height: 1.1; border-bottom: 3px solid var(--picked, #e9e2d3); }
 #colorPick { width: 22px; height: 24px; padding: 0; background: none; border: 1px solid var(--brass-dim); border-radius: 2px; cursor: pointer; }
-#toolbar .reset { margin-left: auto; color: var(--warn); border-color: var(--warn); }
+#toolbar .toolright { display: inline-flex; gap: 4px; margin-left: auto; }
+#toolbar .reset { color: var(--warn); border-color: var(--warn); }
+#profileBtn { display: inline-flex; align-items: center; padding: 3px 7px; }
+body:not([data-panel="objectives"]) #profileBtn { display: none; } /* profiles are chosen from the objectives box */
 
 /* Rich text, used by both the saved notes and the editor. */
 .rich { word-wrap: break-word; }
