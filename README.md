@@ -15,7 +15,7 @@ The game must run in **Windowed** or **Windowed Fullscreen**. Overlays cannot dr
 
 | Key / action | Effect |
 |---|---|
-| F7 | Show or hide the overlay |
+| F7 | Edit zone notes. Press F7 again to finish |
 | F8 | Move mode: drag the panel, change size with A- / A+. Press F8 again to lock |
 | Tray icon | Same actions, plus Choose Client.txt and Reload zone data |
 

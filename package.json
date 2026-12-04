@@ -6,6 +6,7 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
+    "test": "node test/parser.test.js && node test/profiles.test.js",
     "dist": "electron-builder --win",
     "release": "electron-builder --win --publish always"
   },
