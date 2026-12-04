@@ -60,6 +60,11 @@ class WeaponTools {
     if (this.win) { this.win.destroy(); this.win = null; }
   }
 
+  /** Hands the keyboard focus back to the game window (the process with this id). */
+  focusGame(pid) {
+    if (this.helper) this.helper.focusWindow(pid);
+  }
+
   /** hk = { damage: 'Alt+R', bases: 'Alt+T', ... } */
   setKeys(hk) {
     if (!this.helper) return;
