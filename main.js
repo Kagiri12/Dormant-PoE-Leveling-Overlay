@@ -13,6 +13,7 @@ const { Config } = require('./src/config');
 const { FocusWatcher } = require('./src/focusWatcher');
 const { xpMultiplier } = require('./src/xp');
 
+
 const BASE_WIDTH = 360; // CSS pixels at scale 1
 const CONTROLS_WIDTH = 340; // move-mode control window (never scaled, so it stays readable)
 const CONTROLS_GAP = 6;
@@ -38,6 +39,9 @@ let current = null; // { areaId, level, name }
 let gameFocused = true; // true until the watcher reports otherwise, so the overlay shows at startup
 let watcher = null;
 let status = { ok: false, text: 'Starting…' };
+let inMenu = false;      // true on the character selection screen
+let menuTimer = null;
+const MENU_DELAY = 1000; // ms to wait before hiding
 
 const LOG_CANDIDATES = [
   'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt',
@@ -138,7 +142,7 @@ function syncVisibility() {
     if (!w) continue;
     // Display mode: also hide while some other app is in front (optional, see hideWhenUnfocused).
     const focusOk = !config.get('hideWhenUnfocused') || gameFocused;
-    const show = mode !== 'display' || (!box[p].empty && focusOk);
+    const show = mode !== 'display' || (!box[p].empty && focusOk && !inMenu);
     if (show && !w.isVisible()) { w.setAlwaysOnTop(true, 'screen-saver'); w.showInactive(); }
     else if (!show && w.isVisible()) w.hide();
   }
@@ -401,6 +405,17 @@ function pushZone() {
 }
 
 function applyEvent(ev) {
+    if (ev.type === 'menu') {
+    if (!inMenu && !menuTimer) {
+      menuTimer = setTimeout(() => { menuTimer = null; inMenu = true; syncVisibility(); }, MENU_DELAY);
+    }
+    return;
+  }
+  if (ev.type === 'generating' || ev.type === 'entered') {
+    clearTimeout(menuTimer);
+    menuTimer = null;
+    if (inMenu) { inMenu = false; syncVisibility(); }
+  }
   if (ev.type === 'generating') {
     current = { areaId: ev.areaId, level: ev.level, name: null };
   } else if (ev.type === 'entered' && current && current.name === null) {
@@ -464,10 +479,16 @@ async function startTailing() {
   // Restore the zone you are currently in from recent history.
   try {
     const parser = new ZoneParser();
+    let menu = false; // is the last thing in the log the character selection screen?
     for (const line of await readTailLines(logPath)) {
       const ev = parser.feed(line);
-      if (ev && ev.type !== 'levelup') applyEvent(ev); // old level-ups must not fill in name and level
+      if (!ev) continue;
+      if (ev.type === 'menu') { menu = true; continue; }
+      if (ev.type === 'generating' || ev.type === 'entered') menu = false;
+      if (ev.type !== 'levelup') applyEvent(ev); // old level-ups must not fill in name and level
     }
+    inMenu = menu;
+    if (menu) syncVisibility();
   } catch (err) {
     console.error('Could not read log history:', err.message);
   }
