@@ -27,6 +27,17 @@ Each profile is its own set of zone notes. In notes edit mode, the profile icon 
 
 Notes for Default stay in `notes.user.json`; other profiles are stored as `notes.profile.<id>.json` in the data folder.
 
+## Releasing an update
+
+Installed copies update themselves: they find the newest GitHub release, download it in the background and install it silently (on the user's "Restart and install" click, or when the app is next closed).
+
+1. Raise `version` in `package.json` (`npm version patch` does it and keeps the lock file in step).
+2. Set a GitHub token with repo access: `set GH_TOKEN=...`
+3. Run `npm run release`. This builds the installer and uploads it, its `.blockmap` and `latest.yml` to a draft release tagged `v<version>`.
+4. Publish that draft on GitHub.
+
+A release without `latest.yml` cannot be used for updates. Updates do not work under `npm start`.
+
 ## Client.txt location
 
 Auto-detected in common Steam and standalone install paths. If it is not found, use the tray menu: Choose Client.txt.

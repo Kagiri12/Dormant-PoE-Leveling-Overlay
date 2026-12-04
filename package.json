@@ -1,12 +1,13 @@
 {
   "name": "dormant-poe-leveling-overlay",
   "productName": "Dormant PoE Leveling Overlay",
-  "version": "0.1.3",
+  "version": "0.1.2",
   "description": "",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win"
+    "dist": "electron-builder --win",
+    "release": "electron-builder --win --publish always"
   },
   "build": {
     "appId": "com.kagiri12.dormant-poe-leveling-overlay",
@@ -21,6 +22,9 @@
       "data/**",
       "assets/**"
     ],
+    "publish": [
+      { "provider": "github", "owner": "Kagiri12", "repo": "Dormant-PoE-Leveling-Overlay" }
+    ],
     "win": {
       "target": "nsis"
     },
@@ -28,6 +32,9 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
     }
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
   },
   "devDependencies": {
     "electron": "^45.6.0",

@@ -1,52 +1,54 @@
-const { net } = require('electron');
+const { app } = require('electron');
 
-const REPO = 'Kagiri12/Dormant-PoE-Leveling-Overlay';
-const API_URL = `https://api.github.com/repos/${REPO}/releases/latest`;
-const RELEASES_URL = `https://github.com/${REPO}/releases`;
+let configured = false;
+let busy = null;       // the check in progress, so two clicks do not start two downloads
+let downloaded = null; // version that is already downloaded and waiting to be installed
 
-// "v1.2.3" / "1.2.3-beta.1" -> [1, 2, 3]
-function parseVersion(v) {
-  const m = /^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?/.exec(String(v || '').trim());
-  return m ? [Number(m[1]), Number(m[2] || 0), Number(m[3] || 0)] : null;
-}
-
-function isNewer(latest, current) {
-  const a = parseVersion(latest);
-  const b = parseVersion(current);
-  if (!a || !b) return false;
-  for (let i = 0; i < 3; i++) {
-    if (a[i] !== b[i]) return a[i] > b[i];
+function updater() {
+  const { autoUpdater } = require('electron-updater');
+  if (!configured) {
+    configured = true;
+    autoUpdater.autoDownload = true;        // download in the background as soon as a newer release exists
+    autoUpdater.autoInstallOnAppQuit = true; // and install silently when the app is closed
+    autoUpdater.allowPrerelease = false;
+    autoUpdater.logger = null;
   }
-  return false;
+  return autoUpdater;
 }
 
-// Only ever open links that point at this project's GitHub pages.
-function safeUrl(u) {
-  return typeof u === 'string' && u.startsWith(`https://github.com/${REPO}/`) ? u : RELEASES_URL;
+/**
+ * Looks for a newer GitHub release and downloads it in the background.
+ * onFound(version) is called as soon as a newer version is found, before the download finishes.
+ * Resolves to one of:
+ *   { state: 'unsupported' }              running from source (npm start), nothing to update
+ *   { state: 'none', current }            already on the latest release
+ *   { state: 'downloaded', version }      ready: installNow() restarts into it, or it installs when the app quits
+ *   { state: 'error', error }
+ */
+function checkAndDownload({ onFound } = {}) {
+  if (busy) return busy;
+  busy = (async () => {
+    if (!app.isPackaged) return { state: 'unsupported' };
+    if (downloaded) return { state: 'downloaded', version: downloaded };
+    try {
+      const u = updater();
+      const r = await u.checkForUpdates();
+      if (!r || !r.isUpdateAvailable) return { state: 'none', current: app.getVersion() };
+      const version = r.updateInfo.version;
+      if (onFound) onFound(version);
+      if (r.downloadPromise) await r.downloadPromise;
+      downloaded = version;
+      return { state: 'downloaded', version };
+    } catch (err) {
+      return { state: 'error', error: 'Could not check for updates. Check your internet connection.' };
+    }
+  })().finally(() => { busy = null; });
+  return busy;
 }
 
-// Resolves to { ok: true, updateAvailable, current, latest, url } or { ok: false, error }.
-async function checkForUpdate(currentVersion) {
-  try {
-    const res = await net.fetch(API_URL, {
-      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Dormant-PoE-Leveling-Overlay' },
-      signal: AbortSignal.timeout(10000),
-    });
-    if (res.status === 404) return { ok: false, error: 'No release has been published yet.' };
-    if (!res.ok) return { ok: false, error: `GitHub answered with status ${res.status}.` };
-    const data = await res.json();
-    const latest = String(data.tag_name || data.name || '').replace(/^v/i, '');
-    if (!parseVersion(latest)) return { ok: false, error: 'The latest release has no readable version number.' };
-    return {
-      ok: true,
-      updateAvailable: isNewer(latest, currentVersion),
-      current: currentVersion,
-      latest,
-      url: safeUrl(data.html_url),
-    };
-  } catch (err) {
-    return { ok: false, error: 'Could not reach GitHub. Check your internet connection.' };
-  }
+// Closes the app, runs the installer without showing any installer screens, and starts the app again.
+function installNow() {
+  updater().quitAndInstall(true, true);
 }
 
-module.exports = { checkForUpdate, isNewer, RELEASES_URL };
+module.exports = { checkAndDownload, installNow };

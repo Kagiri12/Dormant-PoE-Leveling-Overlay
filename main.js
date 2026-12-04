@@ -1,8 +1,8 @@
 const {
-  app, BrowserWindow, globalShortcut, ipcMain, Tray, Menu, dialog, nativeImage, screen,
+  app, BrowserWindow, globalShortcut, ipcMain, Tray, Menu, dialog, nativeImage, screen, Notification,
 } = require('electron');
 const fs = require('fs');
-const { checkForUpdate } = require('./src/updater');
+const { checkAndDownload, installNow } = require('./src/updater');
 const path = require('path');
 
 const { LogTailer, readTailLines } = require('./src/logTailer');
@@ -742,28 +742,29 @@ function rebuildTrayMenu() {
 
 // ---------- updates ----------
 
-let checkingUpdate = false;
-
-// manual = true: the user asked, so always answer. Otherwise (startup) stay silent unless there is an update.
+// The update is downloaded in the background without the user going anywhere. manual = true: the user
+// asked, so always answer. Otherwise (startup) stay silent unless an update is ready to install.
 async function runUpdateCheck(manual) {
-  if (checkingUpdate) return;
-  checkingUpdate = true;
-  try {
-    const r = await checkForUpdate(app.getVersion());
-    if (r.ok && r.updateAvailable) {
-      const { response } = await dialog.showMessageBox({
-        type: 'info', title: 'Update available', buttons: ['Download', 'Later'], defaultId: 0, cancelId: 1,
-        message: `Version ${r.latest} is available.`,
-        detail: `You are running version ${r.current}.`,
-      });
-      if (response === 0) require('electron').shell.openExternal(r.url);
-    } else if (manual) {
-      await dialog.showMessageBox(r.ok
-        ? { type: 'info', title: 'Check for update', message: 'You are up to date.', detail: `Version ${r.current} is the latest release.` }
-        : { type: 'warning', title: 'Check for update', message: 'Could not check for updates.', detail: r.error });
-    }
-  } finally {
-    checkingUpdate = false;
+  const r = await checkAndDownload({
+    onFound: (version) => {
+      if (manual && Notification.isSupported()) {
+        new Notification({ title: 'Update found', body: `Downloading version ${version} in the background.` }).show();
+      }
+    },
+  });
+  if (r.state === 'downloaded') {
+    const { response } = await dialog.showMessageBox({
+      type: 'info', title: 'Update ready', buttons: ['Restart and install', 'Later'], defaultId: 0, cancelId: 1,
+      message: `Version ${r.version} has been downloaded.`,
+      detail: 'Restart to install it now, or choose Later and it installs automatically the next time you close the app.',
+    });
+    if (response === 0) installNow();
+  } else if (manual && r.state === 'none') {
+    await dialog.showMessageBox({ type: 'info', title: 'Check for update', message: 'You are up to date.', detail: `Version ${r.current} is the latest release.` });
+  } else if (manual && r.state === 'unsupported') {
+    await dialog.showMessageBox({ type: 'info', title: 'Check for update', message: 'Updates only work in the installed version.', detail: 'This copy is running from source (npm start).' });
+  } else if (manual && r.state === 'error') {
+    await dialog.showMessageBox({ type: 'warning', title: 'Check for update', message: 'Could not check for updates.', detail: r.error });
   }
 }
 
