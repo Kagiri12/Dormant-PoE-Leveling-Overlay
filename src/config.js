@@ -7,7 +7,7 @@ const DEFAULTS = {
   boxes: {},           // only boxes you moved: { x, bottom } of the bottom-left corner; the rest are stacked
   scale: 1,
   opacity: 0.9,
-  hotkeys: { notes: 'F7', move: 'F8' },
+  hotkeys: { notes: 'F7', move: 'F8', damage: 'Alt+R', bases: 'Alt+T' },
   playerLevel: null,   // last level seen for your character
   characterName: '',   // empty = accept any level-up line (fine when playing solo)
   profiles: [],        // extra note profiles: [{ id, name }]; "default" always exists and is not listed
@@ -30,6 +30,8 @@ class Config {
     this.data.hotkeys = {
       notes: hk.notes || hk.toggle || DEFAULTS.hotkeys.notes,
       move: hk.move || hk.edit || DEFAULTS.hotkeys.move,
+      damage: hk.damage || DEFAULTS.hotkeys.damage,
+      bases: hk.bases || DEFAULTS.hotkeys.bases,
     };
 
     // Layout v2: boxes are anchored by their bottom-left corner and unmoved ones are stacked by default.

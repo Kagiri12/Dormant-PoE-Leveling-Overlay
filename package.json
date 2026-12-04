@@ -1,12 +1,12 @@
 {
   "name": "dormant-poe-leveling-overlay",
   "productName": "Dormant PoE Leveling Overlay",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node test/parser.test.js && node test/profiles.test.js",
+    "test": "node test/parser.test.js && node test/profiles.test.js && node test/weapons.test.js",
     "dist": "electron-builder --win",
     "release": "electron-builder --win --publish always"
   },
@@ -17,6 +17,7 @@
       "preload.js",
       "preload-settings.js",
       "preload-controls.js",
+      "preload-weapon.js",
       "preload-profiles.js",
       "src/**",
       "renderer/**",
@@ -31,8 +32,7 @@
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "artifactName": "Dormant-PoE-Leveling-Overlay-Setup-${version}.${ext}"
+      "allowToChangeInstallationDirectory": true
     }
   },
   "dependencies": {

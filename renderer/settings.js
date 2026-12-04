@@ -1,9 +1,10 @@
-const keys = { notes: '', move: '' };
+const KEYS = ['notes', 'move', 'damage', 'bases'];
+const keys = { notes: '', move: '', damage: '', bases: '' };
 let capturing = null;
 const msg = document.getElementById('msg');
 
 function show() {
-  for (const k of ['notes', 'move']) {
+  for (const k of KEYS) {
     const b = document.getElementById(k);
     b.textContent = capturing === k ? 'Press keys…' : keys[k];
     b.classList.toggle('capturing', capturing === k);
@@ -57,7 +58,7 @@ function resumeSoon() {
   setTimeout(go, 800);
 }
 
-for (const k of ['notes', 'move']) {
+for (const k of KEYS) {
   document.getElementById(k).addEventListener('click', () => startCapture(k));
 }
 
