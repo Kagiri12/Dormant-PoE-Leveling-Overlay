@@ -31,7 +31,8 @@
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Dormant-PoE-Leveling-Overlay-Setup-${version}.${ext}"
     }
   },
   "dependencies": {
