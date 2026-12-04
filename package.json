@@ -15,6 +15,7 @@
       "preload.js",
       "preload-settings.js",
       "preload-controls.js",
+      "preload-profiles.js",
       "src/**",
       "renderer/**",
       "data/**",

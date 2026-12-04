@@ -17,6 +17,7 @@ const state = {
   saveTimer: null,
   loadSeq: 0,
   range: null,        // last selection inside the editor
+  profile: null,      // id of the active profile
 };
 
 // ---------- display mode ----------
@@ -364,19 +365,34 @@ let resetTimer = null;
 $('resetZone').addEventListener('click', async () => {
   const btn = $('resetZone');
   if (!resetTimer) {
-    btn.textContent = 'Click again to confirm';
-    resetTimer = setTimeout(() => { resetTimer = null; btn.textContent = 'Reset to default'; }, 3000);
+    btn.textContent = 'Confirm?';
+    resetTimer = setTimeout(() => { resetTimer = null; btn.textContent = 'Reset'; }, 3000);
     return;
   }
   clearTimeout(resetTimer);
   resetTimer = null;
-  btn.textContent = 'Reset to default';
+  btn.textContent = 'Reset';
   if (!state.editing) return;
   state.dirty = false;
   clearTimeout(state.saveTimer);
   await window.overlay.resetNotes(state.editing, PANEL);
   await loadZone(state.editing);
 });
+
+// ---------- profiles ----------
+
+$('profileBtn').addEventListener('mousedown', (e) => e.preventDefault()); // keep the text selection
+$('profileBtn').addEventListener('click', () => {
+  window.overlay.toggleProfiles($('profileBtn').getBoundingClientRect().top); // CSS px; main applies the scale
+});
+
+window.overlay.onProfile((p) => {
+  const switched = (state.profile !== null && state.profile !== p.id) || p.reload === true; // reload: notes were replaced by an import
+  state.profile = p.id;
+  $('profileBtn').title = `Profile: ${p.name}`;
+  if (switched && state.mode === 'notes') loadZone(state.editing); // show the other profile's notes in the editor
+});
+window.overlay.onFlushNotes(() => flushSave());
 
 // ---------- wiring ----------
 

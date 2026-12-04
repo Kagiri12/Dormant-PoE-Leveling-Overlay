@@ -21,6 +21,12 @@ The game must run in **Windowed** or **Windowed Fullscreen**. Overlays cannot dr
 
 Hotkeys, opacity, position and scale live in `config.json` in the app's data folder (tray: Open data folder).
 
+## Profiles
+
+Each profile is its own set of zone notes. In notes edit mode, the profile icon at the right end of the Objectives toolbar opens a list beside the box. Pick a profile to switch to it, or use Add new to make one (optionally copying the current profile). Drag a profile to reorder the list (Default stays on top). Export saves the current profile's notes to a file; Import replaces the current profile's notes with an exported file. Default cannot be renamed or deleted. Box positions and settings are shared by all profiles.
+
+Notes for Default stay in `notes.user.json`; other profiles are stored as `notes.profile.<id>.json` in the data folder.
+
 ## Client.txt location
 
 Auto-detected in common Steam and standalone install paths. If it is not found, use the tray menu: Choose Client.txt.

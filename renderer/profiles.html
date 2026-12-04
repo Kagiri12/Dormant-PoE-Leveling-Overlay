@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'">
+  <title>Profiles</title>
+  <link rel="stylesheet" href="profiles.css">
+</head>
+<body>
+  <div id="wrap">
+    <div id="tools">
+      <button id="importBtn" type="button" title="Replace this profile's notes with an exported file">Import</button>
+      <button id="exportBtn" type="button" title="Save this profile's notes to a file">Export</button>
+    </div>
+    <main id="bar">
+      <ul id="list"></ul>
+      <p id="msg"></p>
+    </main>
+  </div>
+  <script src="profiles.js"></script>
+</body>
+</html>
