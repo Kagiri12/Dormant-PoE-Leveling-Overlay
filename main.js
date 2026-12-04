@@ -43,6 +43,8 @@ let current = null; // { areaId, level, name }
 let gameFocused = true; // true until the watcher reports otherwise, so the overlay shows at startup
 let watcher = null;
 let weaponTools;          // hold-key weapon damage / base panels
+let ourFocused = false;   // true while one of our own windows is in front
+let gamePid = 0;          // process id of the game window, as last seen in front
 let poeFocused = false;   // true only while the game window itself is in front
 let status = { ok: false, text: 'Starting…' };
 let inMenu = false;      // true on the character selection screen
@@ -378,6 +380,8 @@ function sendControlsState() {
 }
 
 function setMode(next) {
+  const leaving = mode !== 'display' && next === 'display';
+  const hadFocus = ourFocused; // read before our windows stop being focusable
   mode = next;
   const interactive = mode !== 'display';
   for (const w of allWins()) {
@@ -390,6 +394,9 @@ function setMode(next) {
   if (interactive && wins.objectives) wins.objectives.focus();
   if (mode === 'move') showControls(); else hideControls();
   rebuildTrayMenu();
+  // Back to the game, so the player can carry on without clicking into it. Only when the focus was
+  // on us: if they switched to another program meanwhile, leave that alone.
+  if (leaving && hadFocus && gamePid && weaponTools) weaponTools.focusGame(gamePid);
 }
 
 const toggleNotes = () => setMode(mode === 'notes' ? 'display' : 'notes');
@@ -713,6 +720,8 @@ function startFocusWatch() {
     // Our own windows count as "game focused" so edit/move mode never hides itself.
     const next = pid === process.pid || title.trim().toLowerCase() === String(config.get('gameTitle')).toLowerCase();
     poeFocused = title.trim().toLowerCase() === String(config.get('gameTitle')).toLowerCase();
+    ourFocused = pid === process.pid;
+    if (poeFocused) gamePid = pid;
     weaponTools.gameFocusChanged();
     if (next === gameFocused) return;
     gameFocused = next;

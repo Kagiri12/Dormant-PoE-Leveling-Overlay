@@ -22,6 +22,13 @@ public static class InputHelper {
   [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vk);
   [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
   [DllImport("user32.dll")] static extern uint MapVirtualKey(uint code, uint type);
+  [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll")] static extern bool AttachThreadInput(uint from, uint to, bool attach);
+  [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+  [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int cmd);
+  [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
 
   class Binding { public string Name; public int[] Keys; public bool Active; public bool LastWasDown; }
   static readonly Dictionary<string, Binding> bindings = new Dictionary<string, Binding>();
@@ -48,9 +55,31 @@ public static class InputHelper {
     Out("copied");
   }
 
+  // Brings the main window of a process to the front (used to hand the keyboard back to the game).
+  static void FocusPid(int pid) {
+    IntPtr h = IntPtr.Zero;
+    try { h = System.Diagnostics.Process.GetProcessById(pid).MainWindowHandle; } catch { }
+    if (h == IntPtr.Zero) return;
+    if (IsIconic(h)) ShowWindow(h, 9);   // 9 = restore
+    uint ignored;
+    IntPtr fg = GetForegroundWindow();
+    uint fgThread = fg == IntPtr.Zero ? 0 : GetWindowThreadProcessId(fg, out ignored);
+    uint me = GetCurrentThreadId();
+    // Windows only lets the foreground app hand focus on; sharing its input queue for a moment allows it.
+    bool attached = fgThread != 0 && fgThread != me && AttachThreadInput(me, fgThread, true);
+    SetForegroundWindow(h);
+    if (attached) AttachThreadInput(me, fgThread, false);
+    if (GetForegroundWindow() != h) {    // still refused: a harmless key event makes us the last to have input
+      injecting = true;
+      try { Key(0x87, false); Key(0x87, true); } finally { injecting = false; }   // F24, bound to nothing
+      SetForegroundWindow(h);
+    }
+  }
+
   static void Handle(string line) {
     string[] f = line.Split('\t');
     if (f[0] == "copy") { Copy(); return; }
+    if (f[0] == "focus" && f.Length > 1) { int pid; if (int.TryParse(f[1], out pid)) FocusPid(pid); return; }
     if (f[0] == "unbind" && f.Length > 1) {
       Binding old;
       if (bindings.TryGetValue(f[1], out old) && old.Active) Out("up\t" + f[1]);
@@ -179,6 +208,11 @@ class InputHelper extends EventEmitter {
 
   bind(name, vks) { this._send(`bind\t${name}\t${vks.join(',')}`); }
   unbind(name) { this._send(`unbind\t${name}`); }
+
+  /** Brings the main window of the process with this id to the front. Does nothing if it is gone. */
+  focusWindow(pid) {
+    if (this.child && Number.isInteger(pid) && pid > 0) this._send(`focus\t${pid}`);
+  }
 
   /** Presses Ctrl+C in the focused window; resolves once the keys were sent (or after 1 s). */
   copy() {
