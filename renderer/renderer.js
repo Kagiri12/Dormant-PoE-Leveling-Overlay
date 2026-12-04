@@ -126,7 +126,7 @@ function defaultHtml(info) {
 
 function setRich(html) {
   rich.innerHTML = window.sanitizeHtml(html);
-    window.applySizes(rich);
+  window.applySizes(rich);
   state.dirty = false;
 }
 
@@ -161,7 +161,7 @@ async function loadZone(name) {
   if (seq !== state.loadSeq || !z) return; // a newer pick won
   state.editing = z.name;
   search.value = z.name;
-    const own = z.custom && typeof z.custom[PANEL] === 'string' ? z.custom[PANEL] : null;
+  const own = z.custom && typeof z.custom[PANEL] === 'string' ? z.custom[PANEL] : null;
   state.hasCustom = own !== null;
   rich.contentEditable = 'true';
   rich.dataset.placeholder = 'Nothing here yet. Type your notes.';
@@ -276,8 +276,8 @@ $('zoneToggle').addEventListener('mousedown', (e) => {
 // Remember the selection so toolbar/color-picker focus changes do not lose it.
 document.addEventListener('selectionchange', () => {
   const sel = getSelection();
-    if (sel.rangeCount && rich.contains(sel.anchorNode)) {
-      const el = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement;
+  if (sel.rangeCount && rich.contains(sel.anchorNode)) {
+    const el = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement;
     if (document.activeElement !== $('sizeInput')) $('sizeInput').value = Math.round(parseFloat(getComputedStyle(el).fontSize));
     state.range = sel.getRangeAt(0).cloneRange();
     for (const b of document.querySelectorAll('#toolbar [data-cmd]')) {
@@ -419,7 +419,6 @@ window.overlay.onStatus((s) => {
   el.className = s.ok ? '' : 'bad';
 });
 
-// Window height follows the content.
 // Window height follows the content; main also needs to know if the box is empty.
 function report() { window.overlay.contentHeight($('panel').offsetHeight, state.empty); }
 new ResizeObserver(report).observe($('panel'));

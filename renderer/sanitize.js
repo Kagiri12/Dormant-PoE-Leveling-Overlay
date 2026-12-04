@@ -17,7 +17,7 @@
 
       const tag = child.tagName;
       if (DROP.has(tag)) continue;
-            if (tag === 'SPAN') {
+      if (tag === 'SPAN') {
         const px = Number((child.getAttribute('data-px') || '').trim());
         if (!Number.isInteger(px) || px < 8 || px > 60) { clean(child, out, doc); continue; }
         const span = doc.createElement('span');
@@ -56,7 +56,7 @@
     return out.innerHTML;
   };
 
-    // Inline styles are blocked by the CSP, but setting them through the DOM is allowed.
+  // Inline styles are blocked by the CSP, but setting them through the DOM is allowed.
   window.applySizes = function applySizes(root) {
     for (const el of root.querySelectorAll('[data-px]')) el.style.fontSize = `${el.dataset.px}px`;
   };

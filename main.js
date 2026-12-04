@@ -1,5 +1,5 @@
 const {
-  app, BrowserWindow, globalShortcut, ipcMain, Tray, Menu, dialog, nativeImage, screen, Notification,
+  app, BrowserWindow, globalShortcut, ipcMain, Tray, Menu, dialog, nativeImage, screen, Notification, shell,
 } = require('electron');
 const fs = require('fs');
 const { checkAndDownload, installNow } = require('./src/updater');
@@ -20,7 +20,8 @@ const CONTROLS_WIDTH = 340; // move-mode control window (never scaled, so it sta
 const CONTROLS_GAP = 6;
 const OPACITY_MIN = 0.2;
 
-if (!app.requestSingleInstanceLock()) app.quit();
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) app.quit();
 
 const PANELS = BOXES; // ['objectives', 'optional', 'notes']: one window each
 const wins = {};      // panel -> BrowserWindow
@@ -593,7 +594,7 @@ function pushZone() {
 }
 
 function applyEvent(ev) {
-    if (ev.type === 'menu') {
+  if (ev.type === 'menu') {
     if (!inMenu && !menuTimer) {
       menuTimer = setTimeout(() => { menuTimer = null; inMenu = true; syncVisibility(); }, MENU_DELAY);
     }
@@ -734,7 +735,7 @@ function rebuildTrayMenu() {
     { label: 'Reset box positions', click: () => { config.resetBoxes(); layoutAll(); positionControls(); } },
     { label: 'Reload zone data', click: () => { zoneDb.load(); pushZone(); } },
     { label: 'Check for update…', click: () => runUpdateCheck(true) },
-    { label: 'Open data folder', click: () => require('electron').shell.openPath(app.getPath('userData')) },
+    { label: 'Open data folder', click: () => shell.openPath(app.getPath('userData')) },
     { type: 'separator' },
     { label: 'Quit', click: () => app.quit() },
   ]));
@@ -792,7 +793,6 @@ ipcMain.on('content-height', (e, h, empty) => {
   const p = panelOf(e);
   if (!p || typeof h !== 'number' || !isFinite(h)) return;
   box[p].height = Math.ceil(h);
-  box[p].measured = true;
   box[p].empty = empty === true;
   fitWindow(p);
   syncVisibility();
@@ -959,6 +959,7 @@ ipcMain.handle('notes-reset', (_e, name, boxName) => {
 // ---------- lifecycle ----------
 
 app.whenReady().then(async () => {
+  if (!gotLock) return; // a second copy: do not start anything
   config = new Config(app.getPath('userData'));
   notes = new NotesStore(app.getPath('userData'));
   profiles = new ProfileManager(config, notes); // opens the active profile's notes file
