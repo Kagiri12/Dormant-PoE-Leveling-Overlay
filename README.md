@@ -98,35 +98,6 @@ Zones are matched by internal area id first, then by display name. To find an id
 
 The bundled entries are placeholders (`"verified": false`). Fill in real objectives as you play.
 
-## Releasing an update
-
-Installed copies update themselves: they find the newest GitHub release, download it in the background and install it silently (on the user's "Restart and install" click, or when the app is next closed).
-
-1. Raise `version` in `package.json` (`npm version patch` does it and keeps the lock file in step).
-2. Set a GitHub token with repo access: `set GH_TOKEN=...`
-3. Run `npm run release`. This builds the installer and uploads it, its `.blockmap` and `latest.yml` to a draft release tagged `v<version>`.
-4. Publish that draft on GitHub.
-
-A release without `latest.yml` cannot be used for updates. Updates do not work under `npm start`.
-
-## Project layout
-
-```
-main.js            windows, tray, hotkeys, wiring
-preload*.js        safe bridges to the renderers
-src/logTailer.js   polls Client.txt, emits new lines
-src/parser.js      log line to zone events
-src/zoneDb.js      zone lookup (id, then name)
-src/config.js      settings file
-src/weapons.js     weapon damage and base data
-renderer/          overlay, settings, profile and weapon UIs
-data/              zone objectives and weapon bases
-assets/            app and tray icons
-docs/img/          README images
-```
-
-Run the tests with `npm test`.
-
 ---
 
 *Dormant PoE Leveling Overlay is a fan-made tool. It is not affiliated with or endorsed by Grinding Gear Games.*
