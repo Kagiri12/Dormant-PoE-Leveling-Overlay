@@ -362,7 +362,7 @@ $('colorPick').addEventListener('change', (e) => {
 });
 
 // A full palette in the picker, and the last two picked colors shown in the edit box.
-const PALETTE = ['#ff4040', '#ff9a3c', '#ffe14d', '#4cd964', '#4dd0e1', '#4d8dff', '#b266ff', '#ffffff', '#000000'];
+const PALETTE = ['#ff0000', '#ff8000', '#ffff00', '#00ff00', '#00ffff', '#0000ff', '#8000ff', '#ffffff', '#000000'];
 const MAX_RECENT = 3;
 let allowNative = false;
 
