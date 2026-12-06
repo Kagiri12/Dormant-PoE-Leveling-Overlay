@@ -78,25 +78,6 @@ Each profile is its own set of zone notes. In notes edit mode, the profile icon 
 
 Notes for Default stay in `notes.user.json`. Other profiles are stored as `notes.profile.<id>.json` in the data folder (tray: **Open data folder**).
 
-## Settings
-
-| Setting | What it does |
-|---|---|
-| Client.txt | Where the game log is. Detected automatically, or choose it yourself |
-| Hotkeys | Edit notes, move mode, weapon damage and weapon bases |
-| Character name and level | Used for the XP penalty. The name is optional when you play solo |
-| Show player level | Shows your level before the zone level, for example `52 \| Zone lvl 53`. Off by default |
-
-Opacity, box positions and scale are saved in `config.json` in the data folder.
-
-## Zone data
-
-`data/zones.json` ships with the app. To add or fix zones without touching the app, create `zones.user.json` in the data folder using the same format. Its entries override the bundled ones.
-
-Zones are matched by internal area id first, then by display name. To find an id, enter the zone and look for the latest line like
-`Generating level 3 area "G1_1" with seed ...` in `Client.txt`, then add `"ids": ["G1_1"]`.
-
-The bundled entries are placeholders (`"verified": false`). Fill in real objectives as you play.
 
 ---
 
