@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="settings.css">
 </head>
 <body>
+  <div class="cols">
+  <div class="col">
   <h1>Game log</h1>
   <p class="hint">The overlay reads <b>Client.txt</b> to know which zone you are in. It is found automatically if the game is installed in the usual place.</p>
   <p id="logPath" class="path"></p>
@@ -15,7 +17,9 @@
   <p class="example">Steam:<br><code>C:\Program Files (x86)\Steam\steamapps\common\Path of Exile 2\logs\Client.txt</code></p>
   <p class="example">Standalone:<br><code>C:\Program Files (x86)\Grinding Gear Games\Path of Exile 2\logs\Client.txt</code></p>
   <p class="hint">Not sure where the game is? In Steam, right-click Path of Exile 2, then Manage, then Browse local files.</p>
-  <h1 class="sub">Hotkeys</h1>
+  </div>
+  <div class="col">
+  <h1>Hotkeys</h1>
   <label>Edit zone notes <button id="notes" type="button"></button></label>
   <label>Move mode <button id="move" type="button"></button></label>
   <label>Weapon damage (hold) <button id="damage" type="button"></button></label>
@@ -23,8 +27,12 @@
   <h1 class="sub">Character</h1>
   <label>Character name <input id="char" type="text" maxlength="40" spellcheck="false" placeholder="auto"></label>
   <label>Character level <input id="level" type="number" min="1" max="100" step="1" placeholder="auto"></label>
+  <h1 class="sub">Display</h1>
+  <label class="check"><span>Show player level<small>Shows your level before the zone level, e.g. 52 | Zone lvl 53.</small></span><input id="showLevel" type="checkbox"></label>
   <p id="msg"></p>
   <div class="row"><button id="save" type="button">Save</button></div>
+  </div>
+  </div>
   <script src="settings.js"></script>
 </body>
 </html>

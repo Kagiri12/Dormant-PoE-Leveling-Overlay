@@ -596,7 +596,7 @@ function zonePayload() {
   const player = config.get('playerLevel');
   const xp = current && player && current.level != null
     ? { player, mult: xpMultiplier(player, current.level) } : null;
-  return { current, info, custom: entry ? entry.boxes : null, xp };
+  return { current, info, custom: entry ? entry.boxes : null, xp, showPlayerLevel: !!config.get('showPlayerLevel') };
 }
 
 function pushZone() {
@@ -784,10 +784,16 @@ async function runUpdateCheck(manual) {
   }
 }
 
+const ICON_PATH = path.join(__dirname, 'assets', 'tray.png');
+// Multi-size icon for the taskbar; Windows picks the size it needs (the tray keeps tray.png).
+const WIN_ICON_PATH = path.join(__dirname, 'assets', process.platform === 'win32' ? 'icon.ico' : 'icon.png');
+// Gives the taskbar our own identity instead of the generic Electron one (matches build.appId).
+if (process.platform === 'win32') app.setAppUserModelId('com.kagiri12.dormant-poe-leveling-overlay');
+
 function createTray() {
-  const icon = nativeImage.createFromPath(path.join(__dirname, 'assets', 'tray.png'));
+  const icon = nativeImage.createFromPath(ICON_PATH);
   tray = new Tray(icon);
-  tray.setToolTip('PoE 2 Zone Overlay');
+  tray.setToolTip('Dormant PoE Leveling Overlay');
   rebuildTrayMenu();
 }
 
@@ -861,16 +867,25 @@ function registerHotkeys(hk) {
 }
 
 function openSettings() {
-  if (settingsWin) { settingsWin.focus(); return; }
+  if (settingsWin) { // may be hidden in the tray (minimized)
+    if (settingsWin.isMinimized()) settingsWin.restore();
+    settingsWin.show();
+    settingsWin.focus();
+    return;
+  }
   settingsWin = new BrowserWindow({
-    width: 470, height: 620, useContentSize: true, show: false,
+    width: 900, height: 420, useContentSize: true, show: false,
     title: 'Settings', autoHideMenuBar: true, resizable: false,
+    icon: nativeImage.createFromPath(WIN_ICON_PATH),
     webPreferences: {
       preload: path.join(__dirname, 'preload-settings.js'),
       contextIsolation: true, nodeIntegration: false, sandbox: true,
     },
   });
   settingsWin.loadFile(path.join(__dirname, 'renderer', 'settings.html'));
+  settingsWin.setIcon(nativeImage.createFromPath(WIN_ICON_PATH));
+  // Minimize goes to the tray instead of the taskbar; "Settings…" in the tray menu brings it back.
+  settingsWin.on('minimize', (e) => { e.preventDefault(); settingsWin.hide(); });
   // Size the window to the page so everything fits without a scroll bar.
   settingsWin.webContents.once('did-finish-load', async () => {
     await fitSettings();
@@ -909,13 +924,25 @@ ipcMain.on('hotkeys-suspend', (e, on) => {
 
 ipcMain.handle('settings-get', () => config.get('hotkeys'));
 
+ipcMain.handle('colors-get', () => (config.get('recentColors') || []).slice(0, 3));
+
+ipcMain.handle('colors-push', (_e, color) => {
+  if (typeof color !== 'string' || !/^#[0-9a-f]{6}$/i.test(color)) return (config.get('recentColors') || []).slice(0, 3);
+  const c = color.toLowerCase();
+  const list = [c, ...(config.get('recentColors') || []).filter((x) => x !== c)].slice(0, 3);
+  config.set('recentColors', list);
+  return list;
+});
+
+ipcMain.handle('options-get', () => ({ showPlayerLevel: !!config.get('showPlayerLevel') }));
+
 ipcMain.handle('character-get', () => ({
   name: config.get('characterName') || '',
   level: config.get('playerLevel') || null,
 }));
 
 // `character` and `level` are null when the user did not touch that field.
-ipcMain.handle('settings-save', async (_e, hk, character, level) => {
+ipcMain.handle('settings-save', async (_e, hk, character, level, options) => {
   const all = ['notes', 'move', 'damage', 'bases'].map((k) => hk && hk[k]);
   if (all.some((v) => !v)) return { ok: false, error: 'Set all four hotkeys.' };
   if (new Set(all).size !== all.length) return { ok: false, error: 'Hotkeys must all be different.' };
@@ -942,6 +969,7 @@ ipcMain.handle('settings-save', async (_e, hk, character, level) => {
   if (Number.isFinite(level) && level >= 1 && level <= 100) {
     config.set('playerLevel', Math.round(level)); // typed level wins until the next level-up
   }
+  if (options && typeof options.showPlayerLevel === 'boolean') config.set('showPlayerLevel', options.showPlayerLevel);
   pushZone();
   return { ok: true };
 });

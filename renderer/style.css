@@ -123,3 +123,17 @@ body:not([data-panel="objectives"]) #profileBtn { display: none; } /* profiles a
 
 #sizeInput { width: 52px; padding: 3px 4px; user-select: text; -webkit-user-select: text; font: 600 12px var(--sans); color: var(--ink); background: rgba(0, 0, 0, 0.35); border: 1px solid var(--brass-dim); border-radius: 2px; outline: none; }
 #sizeInput:focus { border-color: var(--brass); }
+#colors { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 8px; }
+#colors[hidden] { display: none; }
+#presets, #recents { display: inline-flex; gap: 3px; align-items: center; }
+#colors .sw { width: 16px; height: 16px; padding: 0; border: 1px solid var(--brass-dim); border-radius: 2px; cursor: pointer; }
+#colors .sw:hover { border-color: var(--ink); }
+#colorDefault { font: 600 11px var(--sans); color: #1a1613; background: var(--ink); cursor: pointer; border: 1px solid var(--brass-dim); border-radius: 2px; padding: 2px 10px; margin-left: auto; }
+#colorDefault:hover { border-color: var(--brass); }
+#palette { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 8px; padding: 6px 8px; background: rgba(10, 8, 7, 0.96); border: 1px solid var(--brass-dim); border-radius: 2px; }
+#palette[hidden] { display: none; }
+#paletteSwatches { display: inline-flex; gap: 4px; }
+#paletteSwatches .sw { width: 20px; height: 20px; padding: 0; border: 1px solid var(--brass-dim); border-radius: 2px; cursor: pointer; }
+#paletteSwatches .sw:hover { border-color: var(--ink); }
+#paletteCustom { font: 600 11px var(--sans); color: var(--ink); background: transparent; cursor: pointer; border: 1px solid var(--brass-dim); border-radius: 2px; padding: 2px 8px; }
+#paletteCustom:hover { border-color: var(--brass); }
