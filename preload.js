@@ -9,6 +9,8 @@ contextBridge.exposeInMainWorld('overlay', {
   onMode: (cb) => ipcRenderer.on('mode', (_e, m) => cb(m)),
   onStatus: (cb) => ipcRenderer.on('status', (_e, s) => cb(s)),
   onConfig: (cb) => ipcRenderer.on('config', (_e, c) => cb(c)),
+  getRecentColors: () => ipcRenderer.invoke('colors-get'),
+  pushRecentColor: (c) => ipcRenderer.invoke('colors-push', c),
   listZones: () => ipcRenderer.invoke('zones-list'),
   getZone: (name) => ipcRenderer.invoke('zone-get', name),
   saveNotes: (name, box, html) => ipcRenderer.invoke('notes-save', name, box, html),

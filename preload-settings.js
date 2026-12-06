@@ -2,7 +2,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('settings', {
   get: () => ipcRenderer.invoke('settings-get'),
-  save: (hk, character, level) => ipcRenderer.invoke('settings-save', hk, character, level),
+  save: (hk, character, level, options) => ipcRenderer.invoke('settings-save', hk, character, level, options),
+  getOptions: () => ipcRenderer.invoke('options-get'),
   getLogPath: () => ipcRenderer.invoke('logpath-get'),
   browseLog: () => ipcRenderer.invoke('logpath-browse'),
   getCharacter: () => ipcRenderer.invoke('character-get'),

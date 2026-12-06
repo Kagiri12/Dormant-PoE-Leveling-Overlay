@@ -78,6 +78,7 @@ window.addEventListener('keydown', (e) => {
 
 const loaded = { name: '', level: null }; // what the fields showed when the window opened
 const nameEl = document.getElementById('char');
+const showLevelEl = document.getElementById('showLevel');
 const levelEl = document.getElementById('level');
 
 document.getElementById('save').addEventListener('click', async () => {
@@ -86,7 +87,7 @@ document.getElementById('save').addEventListener('click', async () => {
   // Only send what was edited, so an auto-update that happened meanwhile is not overwritten.
   const character = name !== loaded.name ? name : null;
   const level = lvl !== null && lvl !== loaded.level ? lvl : null;
-  const res = await window.settings.save({ ...keys }, character, level);
+  const res = await window.settings.save({ ...keys }, character, level, { showPlayerLevel: showLevelEl.checked });
   msg.className = res.ok ? 'ok' : '';
   msg.textContent = res.ok ? 'Saved.' : res.error;
   window.settings.fit();
@@ -94,6 +95,7 @@ document.getElementById('save').addEventListener('click', async () => {
 });
 
 window.settings.get().then((hk) => { Object.assign(keys, hk); show(); });
+window.settings.getOptions().then((o) => { showLevelEl.checked = !!o.showPlayerLevel; });
 window.settings.getCharacter().then((c) => {
   loaded.name = c.name;
   loaded.level = c.level;

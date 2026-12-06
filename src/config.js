@@ -13,6 +13,8 @@ const DEFAULTS = {
   profiles: [],        // extra note profiles: [{ id, name }]; "default" always exists and is not listed
   activeProfile: 'default',
   hideWhenUnfocused: true,
+  recentColors: [], // text colors picked in edit mode, newest first
+  showPlayerLevel: false, // objective box reads "52 | Zone lvl 53"
   gameTitle: 'Path of Exile 2', // exact window title of the game
 };
 

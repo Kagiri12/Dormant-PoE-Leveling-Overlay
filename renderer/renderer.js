@@ -57,13 +57,14 @@ function addMeta(text, cls) {
   $('meta').appendChild(span);
 }
 
-function render({ current, info, custom, xp }) {
+function render({ current, info, custom, xp, showPlayerLevel }) {
   state.current = current;
   state.info = info;
 
   $('meta').replaceChildren();
   if (current && current.level != null) {
-    addMeta(`Zone lvl ${current.level}`, 'lvl');
+    const zoneText = `Zone lvl ${current.level}`;
+    addMeta(showPlayerLevel && xp ? `${xp.player} | ${zoneText}` : zoneText, 'lvl');
     if (xp) {
       const loss = Math.round((1 - xp.mult) * 100);
       if (loss > 0) addMeta(`XP -${loss}%`, 'lvl over');
@@ -338,15 +339,111 @@ for (const b of document.querySelectorAll('#toolbar [data-cmd]')) {
 }
 
 $('applyColor').addEventListener('mousedown', (e) => e.preventDefault());
-$('applyColor').addEventListener('click', () => run('foreColor', $('colorPick').value));
+
+// The color shown under the "A" (null = the default text color). The "A" button re-applies it.
+let pickedColor = null;
+
+function applyDefault() {
+  run('foreColor', MARK);
+  stripMark();
+}
+
+$('applyColor').addEventListener('click', () => {
+  if (pickedColor === null) applyDefault(); else run('foreColor', pickedColor);
+});
 
 // "change" fires when the picker closes; applying on every "input" would steal focus from it.
 $('colorPick').addEventListener('change', (e) => {
-  $('colorA').style.setProperty('--picked', e.target.value);
-  run('foreColor', e.target.value);
+  pickedColor = e.target.value;
+  $('colorA').style.setProperty('--picked', pickedColor);
+  run('foreColor', pickedColor);
+  rememberColor(e.target.value);
+  closePalette();
+});
+
+// A full palette in the picker, and the last two picked colors shown in the edit box.
+const PALETTE = ['#ff4040', '#ff9a3c', '#ffe14d', '#4cd964', '#4dd0e1', '#4d8dff', '#b266ff', '#ffffff', '#000000'];
+const MAX_RECENT = 3;
+let allowNative = false;
+
+function closePalette() { $('palette').hidden = true; }
+
+// "Text" marks the selection (or the next typing) with a throwaway color, then removes those
+// <font> tags, so no fixed color is left behind and the text follows the default text color.
+const MARK = '#010203';
+
+function stripMark() {
+  const fonts = [...rich.querySelectorAll('font[color]')].filter((f) => (f.getAttribute('color') || '').toLowerCase() === MARK);
+  if (!fonts.length) return;
+  const sel = getSelection();
+  const a = sel.anchorNode, ao = sel.anchorOffset, f2 = sel.focusNode, fo = sel.focusOffset;
+  const had = sel.rangeCount > 0 && rich.contains(a);
+  for (const f of fonts) f.replaceWith(...f.childNodes);
+  if (had && a.isConnected && f2.isConnected) sel.setBaseAndExtent(a, ao, f2, fo); // keep selection / caret
+}
+
+function swatch(color) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'sw';
+  b.title = color;
+  b.setAttribute('aria-label', 'Text color ' + color);
+  b.style.background = color;
+  b.addEventListener('mousedown', (e) => e.preventDefault()); // keep the text selection
+  b.addEventListener('click', () => {
+    pickedColor = color;
+    $('colorPick').value = color;
+    $('colorA').style.setProperty('--picked', color);
+    run('foreColor', color); // selected text, or whatever is typed next if nothing is selected
+    rememberColor(color); // adds it to the recents, or moves it to the front
+    closePalette();
+  });
+  return b;
+}
+
+function drawRecents(list) {
+  const box = $('recents');
+  box.replaceChildren(...list.slice(0, MAX_RECENT).map(swatch));
+  box.classList.toggle('has', list.length > 0);
+}
+
+async function rememberColor(color) {
+  drawRecents(await window.overlay.pushRecentColor(color));
+}
+
+$('paletteSwatches').replaceChildren(...PALETTE.map(swatch));
+window.overlay.getRecentColors().then(drawRecents);
+
+// The picker button opens the palette; "Custom..." in it opens the system color dialog.
+$('colorPick').addEventListener('click', (e) => {
+  if (allowNative) { allowNative = false; return; }
+  e.preventDefault();
+  if (state.editing && rich.isContentEditable) $('palette').hidden = !$('palette').hidden;
+});
+$('paletteCustom').addEventListener('mousedown', (e) => e.preventDefault());
+$('paletteCustom').addEventListener('click', () => {
+  // Keep the palette open while the dialog is up: resizing the window could dismiss it.
+  const pick = $('colorPick');
+  try { pick.showPicker(); return; } catch (_) { /* fall back to a click below */ }
+  allowNative = true;
+  pick.click();
+  allowNative = false;
+});
+
+// "Text" works like a swatch: selected text goes back to the default color, and with nothing
+// selected the text typed next uses the default color.
+$('colorDefault').addEventListener('mousedown', (e) => e.preventDefault());
+$('colorDefault').addEventListener('click', () => {
+  applyDefault();
+  pickedColor = null;
+  // the color box shows the default text color again
+  $('colorPick').value = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#e9e2d3';
+  $('colorA').style.removeProperty('--picked');
+  closePalette();
 });
 
 rich.addEventListener('input', () => {
+  stripMark(); // typing right after "Text" lands inside the marker tag
   state.dirty = true;
   clearTimeout(state.saveTimer);
   state.saveTimer = setTimeout(flushSave, 500);
