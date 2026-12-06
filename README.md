@@ -78,54 +78,6 @@ Each profile is its own set of zone notes. In notes edit mode, the profile icon 
 
 Notes for Default stay in `notes.user.json`. Other profiles are stored as `notes.profile.<id>.json` in the data folder (tray: **Open data folder**).
 
-## Settings
-
-| Setting | What it does |
-|---|---|
-| Client.txt | Where the game log is. Detected automatically, or choose it yourself |
-| Hotkeys | Edit notes, move mode, weapon damage and weapon bases |
-| Character name and level | Used for the XP penalty. The name is optional when you play solo |
-| Show player level | Shows your level before the zone level, for example `52 \| Zone lvl 53`. Off by default |
-
-Opacity, box positions and scale are saved in `config.json` in the data folder.
-
-## Zone data
-
-`data/zones.json` ships with the app. To add or fix zones without touching the app, create `zones.user.json` in the data folder using the same format. Its entries override the bundled ones.
-
-Zones are matched by internal area id first, then by display name. To find an id, enter the zone and look for the latest line like
-`Generating level 3 area "G1_1" with seed ...` in `Client.txt`, then add `"ids": ["G1_1"]`.
-
-The bundled entries are placeholders (`"verified": false`). Fill in real objectives as you play.
-
-## Releasing an update
-
-Installed copies update themselves: they find the newest GitHub release, download it in the background and install it silently (on the user's "Restart and install" click, or when the app is next closed).
-
-1. Raise `version` in `package.json` (`npm version patch` does it and keeps the lock file in step).
-2. Set a GitHub token with repo access: `set GH_TOKEN=...`
-3. Run `npm run release`. This builds the installer and uploads it, its `.blockmap` and `latest.yml` to a draft release tagged `v<version>`.
-4. Publish that draft on GitHub.
-
-A release without `latest.yml` cannot be used for updates. Updates do not work under `npm start`.
-
-## Project layout
-
-```
-main.js            windows, tray, hotkeys, wiring
-preload*.js        safe bridges to the renderers
-src/logTailer.js   polls Client.txt, emits new lines
-src/parser.js      log line to zone events
-src/zoneDb.js      zone lookup (id, then name)
-src/config.js      settings file
-src/weapons.js     weapon damage and base data
-renderer/          overlay, settings, profile and weapon UIs
-data/              zone objectives and weapon bases
-assets/            app and tray icons
-docs/img/          README images
-```
-
-Run the tests with `npm test`.
 
 ---
 
