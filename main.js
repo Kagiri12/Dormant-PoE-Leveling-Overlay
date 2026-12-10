@@ -32,6 +32,7 @@ const allWins = () => PANELS.map((p) => wins[p]).filter(Boolean);
 const broadcast = (channel, data) => allWins().forEach((w) => w.webContents.send(channel, data));
 const panelOf = (e) => PANELS.find((p) => wins[p] && wins[p].webContents === e.sender);
 let controlsWin = null; // separate window with the move-mode controls
+let controlsReady = false; // the controls page has reported its height, so it can be shown
 let tray = null;
 let tailer = null;
 let config;
@@ -126,7 +127,8 @@ function createWindow(panel) {
   });
 
   win.on('move', () => {
-    if (panel === 'objectives') { positionControls(); positionProfiles(); }
+    positionControls(); // any box can be in the way of the controls
+    if (panel === 'objectives') { positionProfiles(); positionZones(); }
     clearTimeout(saveTimer);
     saveTimer = setTimeout(savePosition, 400);
   });
@@ -137,22 +139,35 @@ function fitWindow(panel) {
   if (!win) return;
   win.webContents.setZoomFactor(config.get('scale'));
   layoutAll();
-  if (panel === 'objectives') { positionControls(); positionProfiles(); }
+  if (panel === 'objectives') { positionControls(); positionProfiles(); positionZones(); }
 }
 
 const fitAll = () => PANELS.forEach(fitWindow);
 
+// While some other app is in front everything is hidden, in every mode (optional, see
+// hideWhenUnfocused). Our own windows count as game focused, so edit/move mode keeps itself.
+const focusAllows = () => !config.get('hideWhenUnfocused') || gameFocused;
+
 // Empty boxes are hidden in display mode; move and notes mode show all three.
 function syncVisibility() {
   layoutAll(); // the set of visible boxes decides the stack, so lay out before showing
+  const focusOk = focusAllows();
   for (const p of PANELS) {
     const w = wins[p];
     if (!w) continue;
-    // Display mode: also hide while some other app is in front (optional, see hideWhenUnfocused).
-    const focusOk = !config.get('hideWhenUnfocused') || gameFocused;
-    const show = mode !== 'display' || (!box[p].empty && focusOk && !inMenu);
+    const show = focusOk && (mode !== 'display' || (!box[p].empty && !inMenu));
     if (show && !w.isVisible()) { w.setAlwaysOnTop(true, 'screen-saver'); w.showInactive(); }
     else if (!show && w.isVisible()) w.hide();
+  }
+  // The move-mode controls follow the same rule.
+  if (controlsWin) {
+    if (focusOk && !controlsWin.isVisible() && controlsReady) controlsWin.showInactive();
+    else if (!focusOk && controlsWin.isVisible()) controlsWin.hide();
+  }
+  // So does the zone list.
+  if (zonesWin && zonesReady) {
+    if (focusOk && !zonesWin.isVisible()) zonesWin.showInactive();
+    else if (!focusOk && zonesWin.isVisible()) zonesWin.hide();
   }
 }
 
@@ -335,6 +350,7 @@ function layoutAll(first) {
     box[p].applied = { x: r.x, y: r.y };
     wins[p].setBounds(r);
   }
+  positionControls(); // the boxes may have moved, so the controls must dodge them again
 }
 
 // ---------- move-mode controls (own window, so the overlay itself never changes size) ----------
@@ -352,6 +368,7 @@ function showControls() {
   });
   controlsWin.setAlwaysOnTop(true, 'screen-saver');
   controlsWin.loadFile(path.join(__dirname, 'renderer', 'controls.html'));
+  controlsReady = false;
   controlsWin.on('closed', () => { controlsWin = null; });
   // It is shown once the page reports its height (see 'controls-height').
 }
@@ -361,18 +378,34 @@ function hideControls() {
   controlsWin = null;
 }
 
-// Below the overlay; above it when there is no room underneath.
+// Next to the objectives box: below it by preference, then above, right, left. The first spot that
+// is on screen and clear of the other boxes wins; if there is none, the least overlapping one.
 function positionControls() {
-  const win = wins.objectives; // the controls sit under the objectives box
+  const win = wins.objectives; // the controls sit next to the objectives box
   if (!win || !controlsWin) return;
   const b = win.getBounds();
   const [cw, ch] = controlsWin.getSize();
   const d = screen.getDisplayMatching(b).bounds;
-  let y = b.y + b.height + CONTROLS_GAP;
-  if (y + ch > d.y + d.height) y = b.y - ch - CONTROLS_GAP;
-  if (y < d.y) y = d.y + d.height - ch; // neither fits: overlap the bottom edge
-  const x = Math.min(Math.max(b.x, d.x), Math.max(d.x, d.x + d.width - cw));
-  controlsWin.setPosition(Math.round(x), Math.round(y));
+  const others = PANELS.filter((q) => q !== 'objectives' && wins[q] && wins[q].isVisible())
+    .map((q) => wins[q].getBounds());
+  const clampX = (x) => Math.min(Math.max(x, d.x), Math.max(d.x, d.x + d.width - cw));
+  const clampY = (y) => Math.min(Math.max(y, d.y), Math.max(d.y, d.y + d.height - ch));
+  const tries = [
+    { x: clampX(b.x), y: b.y + b.height + CONTROLS_GAP },        // below
+    { x: clampX(b.x), y: b.y - ch - CONTROLS_GAP },              // above
+    { x: b.x + b.width + CONTROLS_GAP, y: clampY(b.y) },         // right
+    { x: b.x - cw - CONTROLS_GAP, y: clampY(b.y) },              // left
+  ].map((t) => ({ ...t, width: cw, height: ch }));
+  const onScreen = (t) => t.x >= d.x && t.y >= d.y && t.x + cw <= d.x + d.width && t.y + ch <= d.y + d.height;
+  const area = (t) => others.reduce((n, o) => n + (overlaps(t, o)
+    ? (Math.min(t.x + cw, o.x + o.width) - Math.max(t.x, o.x)) * (Math.min(t.y + ch, o.y + o.height) - Math.max(t.y, o.y))
+    : 0), 0);
+  let pick = tries.find((t) => onScreen(t) && area(t) === 0);
+  if (!pick) { // nothing is clear: take the least overlap, preferring spots on screen
+    const clamped = tries.map((t) => ({ ...t, x: clampX(t.x), y: clampY(t.y) }));
+    pick = clamped.reduce((best, t) => (area(t) < area(best) ? t : best));
+  }
+  controlsWin.setPosition(Math.round(pick.x), Math.round(pick.y));
 }
 
 function sendControlsState() {
@@ -389,7 +422,7 @@ function setMode(next) {
     w.setIgnoreMouseEvents(!interactive, { forward: true });
   }
   broadcast('mode', mode);
-  if (mode !== 'notes') closeProfiles();
+  if (mode !== 'notes') { closeProfiles(); closeZones(); }
   syncVisibility();
   if (interactive && wins.objectives) wins.objectives.focus();
   if (mode === 'move') showControls(); else hideControls();
@@ -401,6 +434,85 @@ function setMode(next) {
 
 const toggleNotes = () => setMode(mode === 'notes' ? 'display' : 'notes');
 const toggleMove = () => setMode(mode === 'move' ? 'display' : 'move');
+
+// ---------- zone list (side window beside the objectives box) ----------
+
+const ZONES_WIDTH = 280; // never scaled, like the other helper windows
+const ZONES_HEIGHT = 400;
+const ZONES_GAP = 6;
+let zonesWin = null;
+let zonesReady = false;  // shown at least once, so syncVisibility() may hide and show it
+let zonesTop = 0;        // top of the picker inside the objectives box, in CSS px
+let editZoneName = null; // zone the editors currently show
+
+// Beside the objectives box (right, or left when there is no room), level with the picker. It steps
+// aside for the profile dropdown when both are open.
+function positionZones() {
+  const win = wins.objectives;
+  if (!win || !zonesWin) return;
+  const b = win.getBounds();
+  const [zw, zh] = zonesWin.getSize();
+  const d = screen.getDisplayMatching(b).bounds;
+  const y = Math.max(d.y, Math.min(b.y + Math.round(zonesTop * config.get('scale')), d.y + d.height - zh));
+  const taken = profileWin && !profileWin.isDestroyed() && profileWin.isVisible() ? profileWin.getBounds() : null;
+  const xs = [b.x + b.width + ZONES_GAP, b.x - zw - ZONES_GAP];
+  if (taken) xs.push(taken.x + taken.width + ZONES_GAP, taken.x - zw - ZONES_GAP);
+  const fits = (x) => x >= d.x && x + zw <= d.x + d.width
+    && !(taken && x < taken.x + taken.width && taken.x < x + zw && y < taken.y + taken.height && taken.y < y + zh);
+  const x = xs.find(fits) ?? Math.max(d.x, Math.min(xs[0], d.x + d.width - zw));
+  zonesWin.setPosition(Math.round(x), Math.round(y));
+}
+
+function sendZonesState() {
+  if (zonesWin && !zonesWin.isDestroyed()) zonesWin.webContents.send('zones-state', { editing: editZoneName });
+}
+
+function openZones() {
+  if (zonesWin || mode !== 'notes' || !wins.objectives) return;
+  const d = screen.getDisplayMatching(wins.objectives.getBounds()).workArea;
+  zonesWin = new BrowserWindow({
+    width: ZONES_WIDTH, height: Math.min(ZONES_HEIGHT, d.height),
+    transparent: true, frame: false, resizable: false, // focusable: the search field needs the keyboard
+    skipTaskbar: true, hasShadow: false, alwaysOnTop: true, show: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload-zones.js'),
+      contextIsolation: true, nodeIntegration: false, sandbox: true,
+    },
+  });
+  zonesReady = false;
+  zonesWin.setAlwaysOnTop(true, 'screen-saver');
+  zonesWin.loadFile(path.join(__dirname, 'renderer', 'zones.html'));
+  zonesWin.once('ready-to-show', () => {
+    if (!zonesWin) return;
+    positionZones();
+    zonesReady = true;
+    if (focusAllows()) { zonesWin.show(); zonesWin.focus(); }
+  });
+  zonesWin.on('closed', () => { zonesWin = null; zonesReady = false; });
+}
+
+// Unlike the profile dropdown it does not close when it loses focus: it stays until the user closes it.
+function closeZones() {
+  if (zonesWin && !zonesWin.isDestroyed()) zonesWin.close();
+}
+
+const fromZones = (e) => !!zonesWin && e.sender === zonesWin.webContents;
+
+ipcMain.on('zones-toggle', (e, top, editing) => {
+  if (!wins.objectives || e.sender !== wins.objectives.webContents) return;
+  if (zonesWin) { closeZones(); return; }
+  zonesTop = typeof top === 'number' && isFinite(top) ? top : 0;
+  editZoneName = typeof editing === 'string' && editing.trim() ? editing : null;
+  openZones();
+});
+ipcMain.on('zones-ready', (e) => { if (fromZones(e)) sendZonesState(); });
+ipcMain.on('zones-close', (e) => { if (fromZones(e)) closeZones(); });
+ipcMain.on('zones-pick', (e, name) => {
+  if (!fromZones(e) || typeof name !== 'string' || !name.trim()) return;
+  editZoneName = name;
+  broadcast('edit-zone', name);
+  sendZonesState();
+});
 
 // ---------- profiles (separate sets of zone notes) ----------
 
@@ -424,6 +536,7 @@ function positionProfiles() {
   let y = b.y + Math.round(profileTop * config.get('scale'));
   y = Math.max(d.y, Math.min(y, d.y + d.height - ph));
   profileWin.setPosition(Math.round(x), Math.round(y));
+  positionZones(); // the zone list steps aside for it
 }
 
 function openProfiles() {
@@ -440,7 +553,7 @@ function openProfiles() {
   profileWin.setAlwaysOnTop(true, 'screen-saver');
   profileWin.loadFile(path.join(__dirname, 'renderer', 'profiles.html'));
   profileWin.on('blur', () => { if (!profileBusy) closeProfiles(); }); // a click anywhere else closes it
-  profileWin.on('closed', () => { profileWin = null; profileClosedAt = Date.now(); });
+  profileWin.on('closed', () => { profileWin = null; profileClosedAt = Date.now(); positionZones(); });
   // It is shown once the page reports its height (see 'profiles-height').
 }
 
@@ -821,7 +934,7 @@ ipcMain.on('content-height', (e, h, empty) => {
 
 // The zone picker lives in the objectives box; all three editors follow its choice.
 ipcMain.on('edit-zone', (_e, name) => {
-  if (typeof name === 'string' && name.trim()) broadcast('edit-zone', name);
+  if (typeof name === 'string' && name.trim()) { editZoneName = name; broadcast('edit-zone', name); sendZonesState(); }
 });
 // ----- move-mode controls window -----
 
@@ -833,7 +946,8 @@ ipcMain.on('controls-height', (e, h) => {
   if (!fromControls(e) || typeof h !== 'number' || !isFinite(h)) return;
   controlsWin.setContentSize(CONTROLS_WIDTH, Math.max(30, Math.ceil(h)));
   positionControls();
-  if (!controlsWin.isVisible()) controlsWin.showInactive();
+  controlsReady = true;
+  if (focusAllows() && !controlsWin.isVisible()) controlsWin.showInactive();
 });
 
 ipcMain.on('controls-lock', (e) => { if (fromControls(e)) setMode('display'); });

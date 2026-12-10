@@ -1,14 +1,13 @@
 {
-  "_readme": "Patch 0.5.5 campaign data. Matching: 'ids' (internal area id from the Generating level log line), then 'name' or any 'aliases'. Leading 'The' and apostrophe style are ignored. Add ids as you discover them. Version 1.0 (Dec 11, 2026) adds new acts and may change routes.",
+  "_readme": "Patch 0.5.5 campaign data (rechecked Dec 2026 against current guides). Matching: 'ids' (internal area id from the Generating level log line), then 'name' or any 'aliases'. Leading 'The' and apostrophe style are ignored. Add ids as you discover them. Objectives = progress steps plus permanent bonuses. Optional = other rewards. Version 1.0 (Dec 11, 2026) adds Acts 5 and 6 and may change routes.",
   "zones": [
     {
       "ids": [],
       "name": "The Riverbank",
       "act": 1,
       "objectives": [
-        "Talk to the wounded man",
         "Take a weapon from the chests",
-        "Kill The Bloated Miller to reach town"
+        "Kill The Bloated Miller"
       ],
       "optional": [],
       "notes": ""
@@ -18,50 +17,53 @@
       "name": "Clearfell Encampment",
       "act": 1,
       "objectives": [
-        "Talk to Renly"
+        "Talk to Renly",
+        "After The Red Vale: give Renly the Runed Girdles for the Runed Spikes",
+        "After Count Geonor: talk to The Hooded One and follow the Beast's trail (Act 2)"
       ],
       "optional": [],
-      "notes": "Act 1 town. After Count Geonor, talk to everyone and accept The Hooded One's quest."
+      "notes": ""
     },
     {
       "ids": [],
       "name": "Clearfell",
       "act": 1,
       "objectives": [
-        "Enter Mud Burrow and kill The Devourer",
-        "Continue to The Grelwood"
+        "Kill Beira of the Rotten Pack (north): +10% Cold Resistance",
+        "Exit to The Grelwood"
       ],
       "optional": [
-        "Kill Beira of the Rotten Pack: +10% Cold Resistance",
-        "Loot the Mysterious Campsite (Abandoned Stash): Uncut Skill Gem"
+        "Mud Burrow: kill The Devourer: Uncut Skill Gem + Uncut Support Gem (report to Renly)",
+        "Mysterious Campsite / Abandoned Stash chest: Uncut Skill Gem"
       ],
-      "notes": "Mud Burrow entrance is a mud trail leading to a cavern."
+      "notes": "Hug any wall. Grab the skill gem from abandoned stash"
     },
     {
       "ids": [],
       "name": "Mud Burrow",
       "act": 1,
-      "objectives": [
-        "Kill The Devourer",
-        "Report back"
+      "objectives": [],
+      "optional": [
+        "Kill The Devourer: Uncut Skill Gem",
+        "Report to Renly: Uncut Support Gem"
       ],
-      "optional": [],
-      "notes": "Rewards Uncut Skill, Support Gem and gold."
+      "notes": ""
     },
     {
       "ids": [],
       "name": "The Grelwood",
       "act": 1,
       "objectives": [
-        "Find Una",
-        "Take the waypoints to the Grim Tangle and the Red Vale",
-        "Later: bring the Runed Spikes here and activate the three Runic Seals"
+        "Activate the waypoint at the Tree of Souls",
+        "Enter The Grim Tangle (mushrooms mark the entrance)",
+        "Enter The Red Vale (follow the river)",
+        "After The Red Vale: place the 3 Runed Spikes at the Tree of Souls, TP town talk to Una"
       ],
       "optional": [
-        "Kill Gerung, the Brambleghast",
-        "Areagne's Hut: kill the rare that spawns (hardest early fight)"
+        "Areagne's Hut: loot it and kill the rare: Medium flask + Uncut Support Gem",
+        "Kill Gerung, the Brambleghast: Uncut Skill Gem"
       ],
-      "notes": ""
+      "notes": "Points of interest form a diamond-like layout (terrain can shift it). After finding them, check the overworld map for the Red Vale's direction."
     },
     {
       "ids": [
@@ -70,23 +72,26 @@
       "name": "The Red Vale",
       "act": 1,
       "objectives": [
-        "Loot the three Obelisks of Rust",
-        "Kill The Rust King"
+        "Activate the 3 Obelisks of Rust",
+        "Kill The Rust King and take the Runed Girdles",
+        "Portal to town and give them to Renly"
       ],
-      "optional": [],
-      "notes": "Get the Runed Spikes from Renly, then use them at the Grelwood. Reward: Uncut Skill Gem."
+      "optional": [
+        "Refined weapon racks: tier 2 martial weapons"
+      ],
+      "notes": "Hug walls (even past a fake checkpoint), except at a specific bumpout shape. No checkpoint and an immediate obelisk: all three are on the center island."
     },
     {
       "ids": [],
       "name": "The Grim Tangle",
       "act": 1,
       "objectives": [
-        "Reach the Cemetery of the Eternals"
+        "Find the exit to the Cemetery of the Eternals"
       ],
       "optional": [
         "Kill Ervig, the Rotten Druid: Uncut Support Gem"
       ],
-      "notes": ""
+      "notes": "Pushes forward with spirals, dead ends and paths behind the exit. Keep moving and skip unnecessary kills."
     },
     {
       "ids": [],
@@ -94,45 +99,49 @@
       "act": 1,
       "objectives": [
         "Talk to Lachlann",
-        "Get both Memorial Key pieces (Mausoleum of the Praetor and Tomb of the Consort)",
+        "Get both Memorial Key pieces: Mausoleum of the Praetor and Tomb of the Consort",
         "Open the Memorial Gate and kill Lachlann of Endless Lament"
       ],
       "optional": [
-        "Haunted Treasure: Uncut Support Gem"
+        "Ancient Ruins on the zone edge: Iron or Lazuli Ring"
       ],
-      "notes": "Lachlann is one of the harder Act 1 bosses. Keep moving."
+      "notes": "Clear the outer ring for items (e.g. the ring on attack builds), then check the middle for the tombs. Lachlann hits hard: keep moving."
     },
     {
       "ids": [],
       "name": "Mausoleum of the Praetor",
       "act": 1,
       "objectives": [
-        "Kill Draven for a Memorial Key piece"
+        "Kill Draven, Eternal Praetor: Memorial Key piece"
       ],
       "optional": [],
-      "notes": ""
+      "notes": "Find the center circular wheel tile. The boss is usually across from it, or along a corner on the shorter axis."
     },
     {
       "ids": [],
       "name": "Tomb of the Consort",
       "act": 1,
       "objectives": [
-        "Kill Asinia for a Memorial Key piece"
+        "Kill Asinia, Praetor Consort: Memorial Key piece",
+        "TP back to cemetery"
       ],
-      "optional": [],
-      "notes": ""
+      "optional": [
+        "Haunted Treasure: kill the rare that spawns: rare item + Uncut Support Gem"
+      ],
+      "notes": "Splits into two paths: check both, one often holds the support gem encounter."
     },
     {
       "ids": [],
       "name": "Hunting Grounds",
       "act": 1,
       "objectives": [
-        "Finish the small ritual that points you to Freythorn"
+        "Kill The Crowbell: +2 passive points",
+        "Enter Freythorn for WP, then continue to Ogham Farmlands"
       ],
       "optional": [
-        "Kill The Crowbell: +2 passive points"
+        "Dryadic Ritual (zone edge): kill the rare: Uncut Support Gem"
       ],
-      "notes": "",
+      "notes": "Hug an outer wall for the optional boss (skill book) and the support gem event, then find the edge exit and ignore the middle.",
       "aliases": [
         "The Hunting Grounds"
       ]
@@ -142,36 +151,39 @@
       "name": "Freythorn",
       "act": 1,
       "objectives": [
-        "Activate the three small ritual altars",
-        "Kill The King in the Mists at the large altar: +30 Spirit"
+        "Cleanse the 3 ritual altars",
+        "Kill The King in the Mists: +30 Spirit + Uncut Spirit Gem"
       ],
-      "optional": [],
-      "notes": ""
+      "optional": [
+        "Finish Ominous Altars, talk to Finn: Ruby, Sapphire or Topaz Charm"
+      ],
+      "notes": "King in the Mists: purple debuff = keep moving, red debuff = stand still."
     },
     {
       "ids": [],
       "name": "Ogham Farmlands",
       "act": 1,
       "objectives": [
+        "Find Una's Lute in a house and return it to Una: +2 passive points",
         "Continue to Ogham Village"
       ],
       "optional": [
-        "Open Una's Lute Box in the house near the checkpoint and bring the lute to Una in town: +2 passive points"
+        "Crop Circle: kill the ambush: Uncut Skill Gem"
       ],
-      "notes": ""
+      "notes": "Follow the road to the wagon blocker; a mobility skill (Pounce) hops it toward Una's hut. Otherwise explore along the road."
     },
     {
       "ids": [],
       "name": "Ogham Village",
       "act": 1,
       "objectives": [
-        "Find Renly's Smithing Tools (unlocks the Salvage Bench)",
+        "Find Renly's Smithing Tools: unlocks the Salvage Bench",
         "Kill The Executioner and free Leitis"
       ],
       "optional": [
-        "Blacksmith's Chest: Artificer's Orb and Blank Rune"
+        "Blacksmith's Chest next to the tools: Artificer's Orb + Blank Rune (swap for a Rune at Renly)"
       ],
-      "notes": ""
+      "notes": "Follow the road (marked by map edges) to the blacksmithing event for Renly's tools, then check the overworld map for the exit direction."
     },
     {
       "ids": [],
@@ -181,21 +193,21 @@
         "Continue to Ogham Manor"
       ],
       "optional": [
-        "Gallows near the checkpoint: Uncut Support Gem"
+        "The Gallows: loot the hanged corpse: Uncut Support Gem",
+        "League mechanic: level 5 Uncut Skill Gem"
       ],
-      "notes": ""
+      "notes": "One wall dead-ends, the other continues (watch for U-turns). Touch the gallows and roll away so the gem drops. The league mechanic holds a level 5 skill gem."
     },
     {
       "ids": [],
       "name": "Ogham Manor",
       "act": 1,
       "objectives": [
-        "Kill Count Geonor at the bottom"
+        "Kill Candlemass, the Living Rite (first floor): +20 Maximum Life",
+        "Kill Count Geonor"
       ],
-      "optional": [
-        "Kill Candlemass, the Living Rite on the way down: +20 Maximum Life"
-      ],
-      "notes": "Geonor phase 2: dodge roll through the sword swings rather than away.",
+      "optional": [],
+      "notes": "Floors alternate direction (e.g. southwest, then northeast). A hallway splitting in two is usually wrong. Boss entrance is along the northwest boundary.",
       "aliases": [
         "Oghman Manor"
       ]
@@ -206,10 +218,14 @@
       "act": 2,
       "objectives": [
         "Talk to The Hooded One and Sekhema Asala",
-        "Use the Desert Map to travel"
+        "After Mawdun Mine: talk to Risu and Asala",
+        "After The Halani Gates: talk to Zarka, then take the Desert Map to Mastodon Badlands, Keth and Valley of the Titans (any order)",
+        "Give Zarka the Mastodon Tusks, Essence of Water and Flame Ruby, then sound the Horn of the Vastiri",
+        "Take the Desert Map to Deshar",
+        "After Jamanra, the Abomination: talk to The Hooded One, then travel to Sandswept Marsh (Act 3)"
       ],
       "optional": [],
-      "notes": "Act 2 town."
+      "notes": ""
     },
     {
       "ids": [],
@@ -218,125 +234,133 @@
       "objectives": [
         "Talk to The Hooded One",
         "Kill Rathbreaker",
-        "Meet Zarka"
+        "Talk to Zarka and enter The Ardura Caravan"
       ],
       "optional": [
-        "Loot the Devastated Camp: Uncut Support Gem"
+        "Devastated Camp: Uncut Support Gem lvl 5"
       ],
-      "notes": ""
+      "notes": "Hug one wall for the boss (marked by hyena/lion-king spike structures) and the other wall for the camp that drops a level 2 support gem."
     },
     {
       "ids": [],
       "name": "Mawdun Quarry",
       "act": 2,
       "objectives": [
-        "Follow the rails to the mine"
+        "Find the entrance to Mawdun Mine"
       ],
       "optional": [
-        "Follow the outer wall and loot the camp",
-        "Faridun War Cache near the checkpoint"
+        "Faridun War Cache (outer wall, near a checkpoint after a bridge): Artificer's Orb"
       ],
-      "notes": ""
+      "notes": "Cut diagonally across open areas or hug walls through hallways and squares. A checkpoint marks the real exit out of open areas."
     },
     {
       "ids": [],
       "name": "Mawdun Mine",
       "act": 2,
       "objectives": [
-        "Kill Rudja",
-        "Free Risu"
+        "Kill Rudja, the Dread Engineer",
+        "Free Risu, TP to town"
       ],
       "optional": [],
-      "notes": ""
+      "notes": "Boss usually toward the top. Follow hallways to a checkpoint, hug the left edge, then follow the railroad tracks northeast. Rudja is fire-themed: bring a Ruby Charm or fire resistance."
     },
     {
       "ids": [],
       "name": "Traitor's Passage",
       "act": 2,
       "objectives": [
-        "Reach The Halani Gates"
+        "Find The Halani Gates"
       ],
       "optional": [
-        "Kill Balbala, the Traitor Djinn: Djinn Barya (key to the Trial of the Sekhemas)",
-        "Bell Chest: Uncut Skill Gem"
+        "Bell Chest: Uncut Skill Gem",
+        "Kill Balbala, the Traitor (path lined with yellow paper seals) lvl 6 skill gem"
       ],
-      "notes": ""
+      "notes": "Skip Balbala. The Deshar vultures drop a level 28 Barya. Series of hallways: hug a wall and move away from the entrance."
     },
     {
       "ids": [],
       "name": "The Halani Gates",
       "act": 2,
       "objectives": [
-        "Summon Asala to open the gates",
-        "Fight Jamanra for the first time",
-        "Take the Trial of the Sekhemas waypoint"
+        "Summon Asala and pull the three gate levers",
+        "Kill Jamanra, the Risen King",
+        "Return to The Ardura Caravan and talk to Zarka"
       ],
       "optional": [],
-      "notes": ""
+      "notes": "Linear. Summon Asala at the first gate and push ahead without waiting, then respawn at the checkpoint near the second gate to pull her forward."
     },
     {
       "ids": [],
       "name": "Mastodon Badlands",
       "act": 2,
       "objectives": [
-        "Kill hyenas until the Sun Clan Relic drops"
+        "Kill hyenas until the Sun Clan Relic drops (can also drop in The Bone Pits)",
+        "Find The Bone Pits"
       ],
-      "optional": [],
-      "notes": "Do this before Keth: it raises Keth's level."
+      "optional": [
+        "Effigy secret (zone edge): Uncut Support Gem",
+        "Lightless Passage: unlocks Abyssal Crafting at the Well of Souls"
+      ],
+      "notes": "Hug walls to reach the Bone Pits or Lightless Passage. Fossilized memorial: level 2 support gem. Abyss encounters give extra XP."
     },
     {
       "ids": [],
       "name": "The Bone Pits",
       "act": 2,
       "objectives": [
-        "Kill Iktab and Ekbab"
+        "Kill Iktab, the Deathlord and Ekbab, Ancient Steed: Mastodon Tusks",
+        "Sun Clan Relic: kill hyenas if you don't have it yet"
       ],
       "optional": [],
-      "notes": ""
+      "notes": "Move away from the entrance checkpoint along the hallway and hug walls as needed."
     },
     {
       "ids": [],
       "name": "Keth",
       "act": 2,
       "objectives": [
-        "Kill snakes for the Kabala Clan Relic"
+        "Kill snakes until the Kabala Clan Relic drops (can also drop in The Lost City)",
+        "Kill Kabala, Constrictor Queen (Venom Pit): +2 passive points",
+        "Find the entrance to The Lost City"
       ],
-      "optional": [
-        "Kill Kabala, Constrictor Queen: +2 passive points"
-      ],
-      "notes": ""
+      "optional": [],
+      "notes": "Head away from the entrance. Snakes mean the boss is near (two-point skill book); sand turning to red stone/brick marks the exit."
     },
     {
-      "ids": [],
+      "ids": [
+        "G2_4_2"
+      ],
       "name": "The Lost City",
       "act": 2,
       "objectives": [
-        "Work through to Buried Shrines"
+        "Kill snakes for the Kabala Clan Relic if you don't have it yet",
+        "Find the entrance to Buried Shrines"
       ],
       "optional": [
-        "Golden Tomb"
+        "Golden Tomb secret: Uncut Spirit Gem"
       ],
-      "notes": ""
+      "notes": "From the two-platform entrance walk to a wall and pick a side; at the boundary without the bridge, go the other way, then hug the outer wall for the exit."
     },
     {
       "ids": [],
       "name": "Buried Shrines",
       "act": 2,
       "objectives": [
-        "Continue to The Heart of Keth"
+        "Enter The Heart of Keth (crown-shaped tile at the far end)"
       ],
       "optional": [
-        "Shrine offering: reward (resistance ring, Uncut Spirit Gem in this stretch)"
+        "Elemental Offering: pick a Ruby, Sapphire or Topaz Ring + matching Lesser Rune",
+        "Guarded sarcophagus: Uncut Support Gem"
       ],
-      "notes": ""
+      "notes": "Look for a 90-degree side hallway; if you hit the map boundary, turn away at once. The elemental offering is often lightning (act boss). Hug the outer boundary after bridges."
     },
     {
       "ids": [],
       "name": "The Heart of Keth",
       "act": 2,
       "objectives": [
-        "Defeat Azarian",
-        "Light the Goddess Essence of Water"
+        "Kill Azarian, the Forsaken Son",
+        "Talk to Halani, burn her with the Everburning Cinders and take the Essence of Water"
       ],
       "optional": [],
       "notes": ""
@@ -346,166 +370,168 @@
       "name": "Valley of the Titans",
       "act": 2,
       "objectives": [
-        "Find the three Ancient Seals",
-        "Place both clan relics on the Relic Altar: +1 Charm Slot and a Charm bonus choice"
+        "Find the 3 Ancient Seals",
+        "Place both clan relics on the Relic Altar (side path): +1 Charm Slot + a charm bonus (30% charges gained or 30% effect duration, swappable)"
       ],
       "optional": [],
-      "notes": ""
+      "notes": "Linear: three hallways to check before you portal out."
     },
     {
       "ids": [],
       "name": "The Titan Grotto",
       "act": 2,
       "objectives": [
-        "Kill Zalmarath, the Colossus"
+        "Kill Zalmarath, the Colossus: Flame Ruby"
       ],
       "optional": [],
-      "notes": ""
+      "notes": "Hug any wall to find the exit."
     },
     {
       "ids": [],
       "name": "Deshar",
       "act": 2,
       "objectives": [
-        "Find the Fallen Dekhara near the tower: +2 passive points",
-        "Deliver Lihl Lima's letter to Shambrin"
+        "Find the Final Letter at the Fallen Dekhara and give it to Shambrin (Tradition's Toll): +2 passive points",
+        "Find the entrance to the Path of Mourning"
       ],
       "optional": [
-        "Kill vultures in the side area for a level 28 Djinn Barya"
+        "Kill the Watchful Twins: level 28 Djinn Barya + rare loot",
+        "The Unremembered skeleton (zone edge): Artificer's Orb"
       ],
-      "notes": ""
+      "notes": "A diamond-like hallway split converges on open areas; the exit has lit-lantern buildings. Check around them for the Fallen Dekhara skill book."
     },
     {
       "ids": [],
       "name": "Path of Mourning",
       "act": 2,
       "objectives": [
-        "Follow the path to the Spires of Deshar"
+        "Find the entrance to The Spires of Deshar"
       ],
       "optional": [
-        "Urn encounter: Uncut Support Gem"
+        "Hushed Urn: Uncut Support Gem"
       ],
-      "notes": ""
+      "notes": "Hallways: move away from the entrance and hug walls when blocked."
     },
     {
       "ids": [],
       "name": "The Spires of Deshar",
       "act": 2,
       "objectives": [
-        "Interact with the Sisters of Garukhan shrine",
-        "Kill Tor Gul: +10% Lightning Resistance"
+        "Find the Sisters of Garukhan shrine: +10% Lightning Resistance (no need to fight)",
+        "Kill Tor Gul, the Defiler"
       ],
       "optional": [],
-      "notes": "Cap Lightning Resistance first. One of the hardest fights in the act."
+      "notes": "Move away from the entrance waypoint/checkpoint across the grid to find the boss area. Jamanra (Dreadnought) deals lightning damage: get Lightning Resistance up."
     },
     {
       "ids": [],
       "name": "Trial of the Sekhemas",
       "act": 2,
       "objectives": [
-        "Use the level 28 Djinn Barya from Deshar and clear the trial: first Ascendancy (2 points)"
+        "Place Balbala's Barya on the Relic Altar and clear floor 1: unlocks your Ascendancy, +2 ascendancy points"
       ],
       "optional": [],
-      "notes": ""
-    },
-    {
-      "ids": [],
-      "name": "The Dreadnought's Wake",
-      "act": 2,
-      "objectives": [
-        "Push through to the Dreadnought"
-      ],
-      "optional": [],
-      "notes": ""
+      "notes": "Reached from the Desert Map in The Ardura Caravan."
     },
     {
       "ids": [],
       "name": "The Dreadnought",
       "act": 2,
       "objectives": [
-        "Defeat Jamanra, the Abomination",
-        "Leave through the top left exit and travel to Sandswept Marsh"
+        "Fight through the carriages and kill Jamanra, the Abomination",
+        "Talk to Asala and return to The Ardura Caravan"
       ],
       "optional": [],
-      "notes": ""
+      "notes": "Linear hallways. Be around level 28 for Jamanra; if under-leveled, Ctrl-click the waypoint to make a fresh instance for magic/rare pack XP."
     },
     {
       "ids": [],
       "name": "Sandswept Marsh",
       "act": 3,
       "objectives": [
-        "Talk to The Hooded One",
-        "Head for the Ziggurat Encampment"
+        "Find the Ziggurat Encampment"
       ],
       "optional": [
-        "Kill Rootdredge",
-        "Loot the basket at the Orok Campsite"
+        "Kill Rootdredge: Uncut Skill Gem",
+        "Level 3 Uncut Support Gem (corner opposite the exit)"
       ],
-      "notes": ""
+      "notes": "Move away from the entrance through the swamp (level 9 skill gem boss, ring tree). Cross bridges for the exit; it and the level 3 support gem are in opposite corners."
     },
     {
       "ids": [],
       "name": "Ziggurat Encampment",
       "act": 3,
       "objectives": [
-        "Talk to Alva, Oswald and The Hooded One",
-        "Buy the new flask tier"
+        "Talk to Alva, Oswald and Servi",
+        "Give Servi the Corpse-snake Venom (permanent): 25% Stun Threshold, 30% Ailment Threshold or 25% Mana Regen",
+        "After the Azak Bog: talk to Alva, then enter The Drowned City",
+        "After Doryani: talk to Doryani, The Hooded One and Alva, then travel to Kingsmarch (Act 4)"
       ],
-      "optional": [],
-      "notes": "Act 3 town."
+      "optional": [
+        "Give Servi Ignagduk's Ghastly Spear: ailment Charm of your choice",
+        "Give Oswald the Hammer of Kamasa: unlocks the Reforging Bench"
+      ],
+      "notes": "Trigger the blacksmith's walk, then identify/sell/shop while he walks."
     },
     {
       "ids": [],
       "name": "Jungle Ruins",
       "act": 3,
       "objectives": [
-        "Kill Mighty Silverfist: +2 passive points",
-        "Loot the Jungle Grave",
-        "Clear the first Vaal Beacon"
+        "Take the waypoint, summon Alva and find the Infested Barrens",
+        "Kill Mighty Silverfist (Temple Ruins, centre): +2 passive points",
+        "After Jiquani's Sanctum: place the Large Soul Core on the Stone Altar to raise the Matlan Waterways"
       ],
-      "optional": [],
-      "notes": "Later: place the Large Soul Core on the altar here to raise the Matlan Waterways."
+      "optional": [
+        "Explorer camp chests: rare gloves",
+        "Vaal Beacon: clear its pack (6 across Act 3 open the Vaal Ruins)"
+      ],
+      "notes": "Run the edges to find the exit, the monkey boss (skill book) and the Venom Crypts."
     },
     {
       "ids": [],
       "name": "The Venom Crypts",
       "act": 3,
       "objectives": [
-        "Find the Orok Poison (Corpse Snake Venom) and give it to Servi in town: permanent choice",
-        "Clear the second Vaal Beacon"
+        "Take the Corpse-snake Venom from the corpse in the Den of the Serpent Priestess, then give it to Servi in town"
       ],
-      "optional": [],
-      "notes": ""
+      "optional": [
+        "Vaal Beacon: clear its pack"
+      ],
+      "notes": "Hug walls. Check the camp for gloves and the exit direction. The entrance is near the Jungle Ruins waypoint."
     },
     {
       "ids": [],
       "name": "Infested Barrens",
       "act": 3,
       "objectives": [
-        "Find Alva and take the waypoint next to her",
-        "Clear the third Vaal Beacon"
+        "Find Alva (waypoint next to her), then the exit to the Chimeral Wetlands"
       ],
-      "optional": [],
-      "notes": ""
+      "optional": [
+        "Explorer camp chests: rare boots",
+        "Vaal Beacon: clear its pack"
+      ],
+      "notes": "Follow the opening hallway's direction toward the exit."
     },
     {
       "ids": [],
       "name": "Chimeral Wetlands",
       "act": 3,
       "objectives": [
-        "Kill Xyclucian, the Chimera and take the Inscribed Ultimatum",
-        "Take the Temple of Chaos waypoint",
-        "Clear the fourth Vaal Beacon"
+        "Kill Xyclucian, the Chimera and take the Chimeral Inscribed Ultimatum",
+        "Find the Temple of Chaos entrance"
       ],
-      "optional": [],
-      "notes": ""
+      "optional": [
+        "Vaal Beacon: clear its pack"
+      ],
+      "notes": "Check the overworld map for which side Jiquani's Machinarium is on (west or east) and hug that wall."
     },
     {
       "ids": [],
       "name": "Trial of Chaos",
       "act": 3,
       "objectives": [
-        "Use the Inscribed Ultimatum at the Temple of Chaos and finish the trial: second Ascendancy (2 points)"
+        "Use the Inscribed Ultimatum and clear the 4 trials: +2 ascendancy points"
       ],
       "optional": [],
       "notes": "",
@@ -518,69 +544,69 @@
       "name": "Jiquani's Machinarium",
       "act": 3,
       "objectives": [
-        "Collect Small Soul Cores to open the doors"
+        "Collect Small Soul Cores to open the sections",
+        "Kill Blackjaw, the Remnant and take the Flame Core: +10% Fire Resistance",
+        "Find the way to Jiquani's Sanctum"
       ],
-      "optional": [
-        "Open Blackjaw's room and kill Blackjaw, the Remnant: +10% Fire Resistance"
-      ],
-      "notes": ""
+      "optional": [],
+      "notes": "At the core, follow the entry road and use movement skills (Pounce, Blink, Leap Slam) over broken walkways. Short on cores? Respawn at a checkpoint and check the map."
     },
     {
       "ids": [],
       "name": "Jiquani's Sanctum",
       "act": 3,
       "objectives": [
-        "Power the two generators with Medium Soul Cores",
-        "Kill Zicoatl, Warden of the Core: Large Soul Core",
-        "Clear the fifth Vaal Beacon"
+        "Place 2 Medium Soul Cores to start the fight",
+        "Kill Zicoatl, Warden of the Core: Large Soul Core"
       ],
       "optional": [
-        "Paquate's Mechanism: corrupt an item"
+        "Vaal Beacon: clear its pack"
       ],
-      "notes": ""
+      "notes": "U-shaped boss layout: clear both cores, reset at a checkpoint, then fight the boss. Softcore: resetting at a core checkpoint farms core drops (filter must show quest items)."
     },
     {
       "ids": [],
       "name": "The Matlan Waterways",
       "act": 3,
       "objectives": [
-        "Raise the zone with the Large Soul Core (altar in Jungle Ruins)",
-        "Walk over the pressure pads to drain it",
-        "Clear the sixth Vaal Beacon"
+        "Step on the pressure pads to drain the canals",
+        "Walk to the end of the zone (the final canal is pre-drained)",
+        "Find the Azak Bog entrance (side zone)"
       ],
-      "optional": [],
-      "notes": "All six beacons open the portal to the Vaal Ruins."
+      "optional": [
+        "Ravaged Corpse at the Azak Bog entrance (summon Servi): rare belt",
+        "Vaal Beacon: clear its pack"
+      ],
+      "notes": "Linear layout. Needs the Large Soul Core placed in the Jungle Ruins first."
     },
     {
       "ids": [],
       "name": "The Azak Bog",
       "act": 3,
       "objectives": [
-        "Kill Ignagduk, the Bog Witch: +30 Spirit",
-        "Bring her spear to Servi"
+        "Kill Ignagduk, the Bog Witch: +30 Spirit (Gemrot Skull) + Uncut Spirit Gem"
       ],
       "optional": [],
-      "notes": "Branches off the Matlan Waterways."
+      "notes": "Hug walls along the map edge (rarely inner). Find the Flameskin Ritual first for fire resistance."
     },
     {
       "ids": [],
       "name": "The Drowned City",
       "act": 3,
       "objectives": [
-        "Take the waypoints for the Molten Vault and the Apex of Filth"
+        "Follow the moving teal orb for air, find the Apex of Filth"
       ],
       "optional": [],
-      "notes": ""
+      "notes": "Grab the waypoint and checkpoint on entry, then head down toward the road for the linear Molten Vault. Map sections are square/hourglass shaped."
     },
     {
       "ids": [],
       "name": "The Molten Vault",
       "act": 3,
-      "objectives": [
-        "Kill Mektul, the Forgemaster",
-        "Return the Hammer of Kamasa to Oswald"
+      "objectives": [],
+      "optional": [
+        "Kill Mektul, the Forgemaster (4-minute limit): Uncut Skill Gem + Artificer's Orb"
       ],
-      "optional": [],
       "notes": ""
     },
     {
@@ -588,41 +614,44 @@
       "name": "Apex of Filth",
       "act": 3,
       "objectives": [
-        "Kill the Queen of Filth for the temple idol"
+        "Kill the Queen of Filth and take the idol (opens the Temple of Kopec)"
       ],
       "optional": [],
-      "notes": ""
+      "notes": "Pass the hourglass pinch, then check corners/split tiles for the boss. Afterwards: checkpoint to the waypoint, back to the Drowned City, and enter the ziggurat to reach Alva."
     },
     {
       "ids": [],
       "name": "Temple of Kopec",
       "act": 3,
       "objectives": [
+        "Find the stairs to the top floor",
         "Kill Ketzuli, High Priest of the Sun"
       ],
       "optional": [],
-      "notes": "Stay in the shade between packs."
+      "notes": "Floor one is a gamble: check front, right, then left using checkpoints. Floor two: full blocks mark the exit wall. Stay in the shade: sunlight burns."
     },
     {
       "ids": [],
       "name": "Utzaal",
       "act": 3,
       "objectives": [
-        "Get the Sacrificial Heart from a Vaal Goliath",
-        "Follow the road to Viper Napuatzi and kill him"
+        "Kill Vaal Goliaths until the Sacrificial Heart drops",
+        "Kill Viper Napuatzi",
+        "Find Aggorat"
       ],
       "optional": [],
-      "notes": ""
+      "notes": "Follow roads generally southeast, then northeast, to Viper Napuatzi. Napuatzi is very hard: farm levels first."
     },
     {
       "ids": [],
       "name": "Aggorat",
       "act": 3,
       "objectives": [
-        "Place the Sacrificial Heart on the Sacrificial Altar and use the dagger on it: +2 passive points"
+        "Place the Sacrificial Heart on the Sacrificial Dais, take the dagger and stab it: +2 passive points",
+        "Find the Black Chambers entrance"
       ],
       "optional": [],
-      "notes": "",
+      "notes": "Enter a square, turn where it's open, pass the hourglass, and check behind blocked sides for the sacrificial event (farm the heart after the hourglass).",
       "aliases": [
         "Aggorat (Past)"
       ]
@@ -632,133 +661,142 @@
       "name": "The Black Chambers",
       "act": 3,
       "objectives": [
-        "Kill Doryani, Royal Thaumaturge",
-        "Talk to Doryani and Alva in town"
+        "Talk to Alva",
+        "Kill Doryani, Royal Thaumaturge"
       ],
       "optional": [],
-      "notes": ""
+      "notes": "Pick a side around the diamond-pattern split; the boss is directly opposite the entrance."
     },
     {
       "ids": [],
       "name": "Kingsmarch",
       "act": 4,
       "objectives": [
-        "Talk to Farrow to start the Runeseeker quest",
-        "Sail to the islands with Makoru"
+        "Talk to Doryani, The Hooded One, Alva and Rog",
+        "Talk to Makoru and sail to the islands (any order); collect the Weapon Pieces, then go to Arastas",
+        "After Captain Hartlin: bring the Verisium to Dannig for Verisium Spikes",
+        "Shark Fin: give it to Kaimana on the Karui ship (or in Ngakanu): permanent Kaom's or Rakiata's Lesson",
+        "After Tavakai: talk to Tavakai and The Hooded One to finish Act 4",
+        "After all three Interludes: talk to The Hooded One (Siege of Oriath): +2 passive points"
       ],
       "optional": [],
-      "notes": "Act 4 town. Islands can mostly be done in any order. Get your Hideout from Ange after the first island. You need all four Torn Maps (Whakapanu, Shrike, Isle of Kin, Kedge Bay)."
+      "notes": "Act 4 islands can be done in any order."
     },
     {
       "ids": [],
       "name": "Whakapanu Island",
       "act": 4,
       "objectives": [
-        "Take the first Torn Map from the Petrified Pirate",
-        "Enter the Singing Caverns"
+        "Kill the Great White One in the Sharkpit: Shark Fin (Tribal Medicine)",
+        "Find the Singing Caverns entrance"
       ],
       "optional": [
-        "The Great White One in the Shark Pit: Shark Fin for Kaimana (permanent lesson)"
+        "Crabshell Cavern: kill the overgrown rare crab: Uncut Support Gem",
+        "Petrified Pirate: Torn Map Piece (Forgotten Bounty)"
       ],
-      "notes": ""
+      "notes": "Tough layout for new players: hug walls and keep moving."
     },
     {
       "ids": [],
       "name": "Singing Caverns",
       "act": 4,
       "objectives": [
-        "Kill Diamora"
+        "Kill Diamora, Song of Death: Weapon Piece (free Matiki if he is here)"
       ],
-      "optional": [],
-      "notes": ""
+      "optional": [
+        "Beckoning Clam: kill the ambush, take the Humming Pearl to Rog: rare Pearlescent Amulet"
+      ],
+      "notes": "Large ring with an empty center. Pick a direction: north or west often holds the boss, on the inner or outer edge."
     },
     {
       "ids": [],
       "name": "Shrike Island",
       "act": 4,
       "objectives": [
-        "Take the second Torn Map from the Corpse Nest",
-        "Kill the Scourge of the Skies"
+        "Kill the Scourge of the Skies (across the narrow bridge): Weapon Piece"
       ],
-      "optional": [],
-      "notes": ""
+      "optional": [
+        "Corpse Nest: Torn Map Piece (Forgotten Bounty)"
+      ],
+      "notes": "Spiral layout: stay on the outside path rather than entering caves unless required."
     },
     {
       "ids": [],
       "name": "Abandoned Prison",
       "act": 4,
       "objectives": [
-        "Find the Chapel Key",
-        "Kill Forael in the Chapel",
-        "Choose the Goddess of Justice's flask blessing"
+        "Find the Chapel Key (monster drop)",
+        "Open the Chapel, kill Forael and choose at the Goddess of Justice: +30% Life or Mana flask recovery (swappable)",
+        "Find the Fortified Door to Solitary Confinement"
       ],
       "optional": [],
-      "notes": ""
+      "notes": "Hug walls."
     },
     {
       "ids": [],
       "name": "Solitary Confinement",
       "act": 4,
       "objectives": [
-        "Find the Prisoner"
+        "Kill The Prisoner: Weapon Piece"
       ],
       "optional": [],
-      "notes": ""
+      "notes": "Follow edges and use Pounce or Leap Slam over gaps toward the boss. At 50%, 25% and 10% he turns immune: use the arena-edge ballistae."
     },
     {
       "ids": [],
       "name": "Isle of Kin",
       "act": 4,
       "objectives": [
-        "Take the third Torn Map from the Flayed Sailor",
         "Enter the Volcanic Warrens"
       ],
-      "optional": [],
-      "notes": ""
+      "optional": [
+        "Kill The Blind Beast: Blank Greater Rune",
+        "Beast Pen: kill the rare beast: Uncut Support Gem",
+        "Flayed Sailor: Torn Map Piece (Forgotten Bounty)"
+      ],
+      "notes": "Check the beach wall for the torn map piece, follow the direction the boat/pier points, and continue past the caged beasts event toward the exit."
     },
     {
       "ids": [],
       "name": "Volcanic Warrens",
       "act": 4,
       "objectives": [
-        "Kill Mimok in the Beast Pen",
-        "Kill Krutog, Lord of Kin at the throne"
+        "Kill Krutog, Lord of Kin at the Tyrant's Throne: Weapon Piece"
       ],
       "optional": [
-        "The Blind Beast",
-        "The Magma Twins"
+        "Volcanic Nest: kill the Fire and Lightning golems: rare Ruby or Topaz Ring (the last one killed decides)"
       ],
-      "notes": ""
+      "notes": "Hug walls to find the exit. Fire/lightning rare pair: kill the one matching the resistance you want second."
     },
     {
       "ids": [],
       "name": "Eye of Hinekora",
       "act": 4,
       "objectives": [
-        "Free Matiki at the well",
-        "Pass the Fire, Nature and Cold tests",
+        "Talk to Matiki and Navali",
+        "Peer into the Well of Passing and pass the three Tests of Mettle",
         "Pay respects at the Silent Hall: +5% Maximum Mana"
       ],
       "optional": [],
-      "notes": ""
+      "notes": "Linear. Needs Matiki freed first: check the quest marker for his island."
     },
     {
       "ids": [],
       "name": "Halls of the Dead",
       "act": 4,
       "objectives": [
-        "Clear the three tests and pick your Tattoos",
-        "Kill Yama the White: +2 passive points"
+        "Clear the three Tests of Strength and use each Tattoo (permanent): Tawhoa +5 Dex or +5% Lightning Res, Tasalio +5 Int or +5% Cold Res, Ngamahu +5 Str or +5% Fire Res",
+        "Kill Yama the White: Silver Coin to enter the Trial of the Ancestors"
       ],
       "optional": [],
-      "notes": ""
+      "notes": "Linear."
     },
     {
       "ids": [],
       "name": "Trial of the Ancestors",
       "act": 4,
       "objectives": [
-        "Talk to Navali and Hinekora: +2 passive points"
+        "Climb to the top and talk to Navali: +2 passive points (Tattoo of Hinekora)"
       ],
       "optional": [],
       "notes": ""
@@ -768,101 +806,103 @@
       "name": "Kedge Bay",
       "act": 4,
       "objectives": [
-        "Find the fourth Torn Map",
         "Continue to Journey's End"
       ],
-      "optional": [],
-      "notes": ""
+      "optional": [
+        "Dead Man's Chest: Torn Map Piece (Forgotten Bounty)"
+      ],
+      "notes": "Linear beach path: run away from the entrance to reach the exit."
     },
     {
       "ids": [],
       "name": "Journey's End",
       "act": 4,
       "objectives": [
-        "Kill Captain Hartlin",
-        "Help Freya Hartlin",
-        "Destroy the totem and kill Omniphobia",
-        "Turn in to Tujen: +2 passive points"
+        "Summon Tujen and kill Captain Hartlin: Verisium",
+        "After Dannig makes the Verisium Spikes: use them on the Karui Totems to free Freya, then kill Omniphobia, Fear Manifest: +2 passive points"
       ],
       "optional": [],
-      "notes": ""
+      "notes": "Linear beach path: run away from the entrance to reach the exit."
     },
     {
-      "ids": [],
+      "ids": [
+        "G4_13"
+      ],
       "name": "Plunder's Point",
       "act": 4,
-      "objectives": [
-        "Give the four Torn Maps to Makoru",
-        "Sail out and reach the Deserted Post"
+      "objectives": [],
+      "optional": [
+        "Give Makoru all 4 Torn Map Pieces (Forgotten Bounty), then clear the Expedition: unlocks the Verisium Anvil (Runeforging)"
       ],
-      "optional": [],
-      "notes": "Do not skip: finishes the Runeseeker quest and unlocks the Verisium Anvil."
+      "notes": ""
     },
     {
       "ids": [],
       "name": "Arastas",
       "act": 4,
       "objectives": [
-        "Follow the missionary",
-        "Break the shield and defeat Torvian"
+        "Talk to Missionary Lorandis",
+        "Kill Torvian, Hand of the Saviour"
       ],
       "optional": [
-        "Ring the bells for currency"
+        "Ring both Golden Bells: 3 Regal Orbs + 3 Exalted Orbs"
       ],
-      "notes": ""
+      "notes": "Follow the direction the entrance points through the town, cave and mid-zone sections. At the cliff checkpoint, one way has the Exalted bell, the opposite way the Regal bell; checkpoint back to continue."
     },
     {
       "ids": [],
       "name": "The Excavation",
       "act": 4,
       "objectives": [
-        "Defeat Benedictus at the Precursor Forge"
+        "Kill Benedictus, First Herald of Utopia",
+        "After the cutscene: return to town and sail to Ngakanu"
       ],
       "optional": [],
-      "notes": ""
+      "notes": "Keep moving forward."
     },
     {
       "ids": [],
       "name": "Ngakanu",
       "act": 4,
       "objectives": [
-        "Make your way to the Heart of the Tribe"
+        "Find the way to the Heart of the Tribe",
+        "Shark Fin: give it to Kaimana: permanent Kaom's Lesson (+30% Armour, Evasion, ES) or Rakiata's Lesson"
       ],
-      "optional": [],
-      "notes": ""
+      "optional": [
+        "League mechanic: guaranteed Jeweller's Orb"
+      ],
+      "notes": "Past the wooden gate checkpoint, hug any wall to find the exit. Do (or backtrack for) the league mechanic for a guaranteed Jeweller's Orb."
     },
     {
       "ids": [],
       "name": "Heart of the Tribe",
       "act": 4,
       "objectives": [
-        "Kill Tavakai and talk to him",
-        "Talk to The Hooded One to open the Interludes"
+        "Kill Tavakai, the Chieftain"
       ],
       "optional": [],
-      "notes": ""
+      "notes": "Move linearly past the first checkpoint. At another checkpoint, walk away from it toward the exit: the path leading into it is a dead-end event."
     },
     {
       "ids": [],
       "name": "The Refuge",
       "act": "Interlude I",
       "objectives": [
-        "Start the Curse of Holten quest"
+        "Talk to The Hooded One to start The Curse of Holten",
+        "After Holten Estate: talk to The Hooded One"
       ],
       "optional": [],
-      "notes": "Interlude I hub in Ogham. Resistances drop on entry, so check gear first."
+      "notes": "The three Interludes can be done in any order."
     },
     {
       "ids": [],
       "name": "Scorched Farmlands",
       "act": "Interlude I",
       "objectives": [
-        "Push on to the Stones of Serle"
+        "Kill Isolde of the White Shroud and Heldra of the Black Pyre",
+        "Find the Stones of Serle"
       ],
-      "optional": [
-        "Kill Isolde of the White Shroud",
-        "Kill Heldra of the Black Pyre"
-      ],
+      "optional": [],
       "notes": ""
     },
     {
@@ -870,17 +910,18 @@
       "name": "Stones of Serle",
       "act": "Interlude I",
       "objectives": [
-        "Activate the six Runed Megaliths to lift the curse on the Blackwood"
+        "Activate the 6 Megaliths",
+        "Kill Siora, Blade of the Mists"
       ],
       "optional": [],
-      "notes": ""
+      "notes": "When darkness shrouds the arena, run to the glowing Megalith."
     },
     {
       "ids": [],
       "name": "The Blackwood",
       "act": "Interlude I",
       "objectives": [
-        "Push through to Holten"
+        "Find the way to Holten"
       ],
       "optional": [],
       "notes": ""
@@ -890,17 +931,19 @@
       "name": "Holten",
       "act": "Interlude I",
       "objectives": [
-        "Defeat Sigbert and Godwin"
+        "Find Wolvenhold and Holten Estate (both are required)"
       ],
-      "optional": [],
-      "notes": "The route then splits. You want both halves (Wolvenhold and Holten Estate)."
+      "optional": [
+        "Psalm of Blood (church): kill Sigbert and Godwin: Armourer's Scrap"
+      ],
+      "notes": ""
     },
     {
       "ids": [],
       "name": "Wolvenhold",
       "act": "Interlude I",
       "objectives": [
-        "Kill Oswin, the Dread Warden and read his Warden's Ledger: +2 passive points, a Unique item"
+        "Kill Oswin, the Dread Warden and read the Warden's Ledger: +2 passive points"
       ],
       "optional": [],
       "notes": ""
@@ -910,29 +953,50 @@
       "name": "Holten Estate",
       "act": "Interlude I",
       "objectives": [
-        "Climb to the upper floor",
-        "Defeat Thane Wulfric and Lady Elswyth"
+        "Kill Thane Wulfric and Lady Elyswyth (duo)"
       ],
       "optional": [],
       "notes": ""
     },
     {
-      "ids": [],
+      "ids": [
+        "P2_Town"
+      ],
+      "name": "The Khari Bazaar",
+      "act": "Interlude II",
+      "objectives": [
+        "Talk to The Hooded One, Asala, Zarka and Risu",
+        "Talk to Risu: claim the +2 passive points if you haven't yet",
+        "After Qimah Reservoir: interact with the Grand Barya, talk to Jado and Asala, then The Hooded One"
+      ],
+      "optional": [],
+      "notes": ""
+    },
+    {
+      "ids": [
+        "P2_1"
+      ],
       "name": "Khari Crossing",
       "act": "Interlude II",
       "objectives": [
-        "Kill Akthi and Anundr",
-        "Talk to Risu: +2 passive points"
+        "Kill Akthi, the Final Sting and Anundr, the Sandworm: +2 passive points",
+        "Enter Skullmaw Stairway: +5% Maximum Life",
+        "Find Pools of Khatal and The Galai Gates"
       ],
       "optional": [],
-      "notes": "Interlude II. Resistances drop on entry."
+      "notes": "Wayfinder's Seals point to Pools of Khatal.",
+      "aliases": [
+        "The Khari Crossing"
+      ]
     },
     {
-      "ids": [],
-      "name": "Pools of Kathal",
+      "ids": [
+        "P2_2"
+      ],
+      "name": "Pools of Khatal",
       "act": "Interlude II",
       "objectives": [
-        "Head to Sel Khari Sanctuary"
+        "Find Sel Khari Sanctuary (entrance near a checkpoint)"
       ],
       "optional": [],
       "notes": ""
@@ -942,11 +1006,11 @@
       "name": "Sel Khari Sanctuary",
       "act": "Interlude II",
       "objectives": [
-        "Clear the Sanctuary",
-        "Defeat Elzarah, the Cobra Lord"
+        "Kill Elzarah, the Cobra Lord",
+        "Talk to Jado"
       ],
       "optional": [
-        "Place the two Baryas on their pedestals: two rare jewellery picks"
+        "Yoon's and Rangeen's Baryas: place both on the pedestals: pick a rare ring, amulet or jewel for each (different types)"
       ],
       "notes": ""
     },
@@ -955,32 +1019,49 @@
       "name": "Skullmaw Stairway",
       "act": "Interlude II",
       "objectives": [
-        "In the Molten Shrine, find the seals",
-        "Claim the Molten One's Gift: +5% Maximum Life"
+        "Find the Molten Shrine and use the Molten One's Gift: +5% Maximum Life"
       ],
       "optional": [],
       "notes": ""
     },
     {
-      "ids": [],
+      "ids": [
+        "P2_5"
+      ],
+      "name": "The Galai Gates",
+      "act": "Interlude II",
+      "objectives": [
+        "Kill Vornas, the Fell Flame",
+        "Continue to Qimah"
+      ],
+      "optional": [],
+      "notes": ""
+    },
+    {
+      "ids": [
+        "P2_6"
+      ],
       "name": "Qimah",
       "act": "Interlude II",
       "objectives": [
-        "Use Orbala's Pillar to pick one of seven Boons"
+        "Find the ceremony site and talk to Jado",
+        "Find the Seven Pillars (narrow side passage) and pick one Boon (swappable)",
+        "Enter Qimah Reservoir (Jado opens it)"
       ],
       "optional": [],
-      "notes": "You can swap the Boon later at the same pillar."
+      "notes": "Campaign picks: Tabana's (+5% all resistances) or Kochai's (+5 all attributes)."
     },
     {
       "ids": [],
       "name": "Qimah Reservoir",
       "act": "Interlude II",
       "objectives": [
-        "Have Jado open the entrance",
-        "Defeat Azmadi, the Faridun Prince",
+        "Kill Azmadi, the Faridun Prince",
         "Interact with the Grand Barya"
       ],
-      "optional": [],
+      "optional": [
+        "Vials: use them on the wells: currency"
+      ],
       "notes": ""
     },
     {
@@ -988,30 +1069,36 @@
       "name": "The Glade",
       "act": "Interlude III",
       "objectives": [
-        "Head into the Ashen Forest"
+        "Talk to The Hooded One, Doryani, Delwyn and Hilda",
+        "Exit to the Ashen Forest",
+        "Give Hilda the Icy Tusks: +2 passive points",
+        "After the Cuachic Vault: travel to Kingsmarch"
       ],
       "optional": [],
-      "notes": "Interlude III. Resistances drop on entry."
+      "notes": ""
     },
     {
       "ids": [],
       "name": "Ashen Forest",
       "act": "Interlude III",
       "objectives": [
-        "Find the Ancient Monument"
+        "Find the way to Kriar Village"
       ],
-      "optional": [],
-      "notes": "No waypoint in this zone."
+      "optional": [
+        "Ancient Monument: Uncut Skill Gem"
+      ],
+      "notes": ""
     },
     {
       "ids": [],
       "name": "Kriar Village",
       "act": "Interlude III",
       "objectives": [
-        "Follow the wisps",
-        "Defeat Lythara, the Wayward Spear: +40 Spirit"
+        "Kill Lythara, the Wayward Spear: +40 Spirit (Gemcrust Skull) + Uncut Spirit Gem"
       ],
-      "optional": [],
+      "optional": [
+        "Azmeri wisp at the zone start: follow it to a rare for empowered loot"
+      ],
       "notes": ""
     },
     {
@@ -1019,7 +1106,8 @@
       "name": "Glacial Tarn",
       "act": "Interlude III",
       "objectives": [
-        "Kill The Abominable Yeti for its Icy Tusks and bring them to Hilda: +2 passive points"
+        "Find the Howling Caves (east, along the frozen lake)",
+        "Kill Rakkar, the Frozen Talon (north-west) to open Kriar Peaks"
       ],
       "optional": [],
       "notes": ""
@@ -1029,7 +1117,7 @@
       "name": "Howling Caves",
       "act": "Interlude III",
       "objectives": [
-        "Kill Rakkar, the Frozen Talon to open the way up"
+        "Kill The Abominable Yeti and take the Icy Tusks (give them to Hilda in town): +2 passive points"
       ],
       "optional": [],
       "notes": ""
@@ -1039,9 +1127,11 @@
       "name": "Kriar Peaks",
       "act": "Interlude III",
       "objectives": [
-        "Find the village elder near the top of the map: free Unique item of your choice"
+        "Find the way to the Etched Ravine"
       ],
-      "optional": [],
+      "optional": [
+        "Talk to Elder Madox: a Unique item of your choice"
+      ],
       "notes": ""
     },
     {
@@ -1059,8 +1149,8 @@
       "name": "The Cuachic Vault",
       "act": "Interlude III",
       "objectives": [
-        "Clear the Vault's halls",
-        "Defeat Zolin and Zelina"
+        "Kill Zelina, Blood Priestess and Zolin, Blood Priest",
+        "Talk to Doryani"
       ],
       "optional": [],
       "notes": ""
