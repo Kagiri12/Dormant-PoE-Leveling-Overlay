@@ -97,9 +97,6 @@ function render({ current, info, custom, xp, showPlayerLevel }) {
 
 const rich = $('rich');
 const search = $('zoneSearch');
-const list = $('zoneList');
-let shown = [];
-let activeIdx = -1;
 
 const fold = (s) => String(s || '').toLowerCase().replace(/[\u2018\u2019]/g, "'");
 const actLabel = (act) => (act === null || act === undefined ? '' : typeof act === 'number' ? `Act ${act}` : String(act));
@@ -187,90 +184,19 @@ async function enterNotes() {
 }
 
 async function leaveNotes() {
-  closeList();
   await flushSave();
   state.range = null;
 }
 
-// ----- zone combobox -----
+// ----- zone picker: the list lives in its own window beside the overlay (see main.js) -----
 
-function setActive(i) {
-  activeIdx = i;
-  [...list.children].forEach((li, idx) => li.classList.toggle('active', idx === i));
-  const el = list.children[i];
-  if (el) el.scrollIntoView({ block: 'nearest' });
+// The field only shows the zone being edited; clicking it (or the arrow) opens or closes the side list.
+function toggleZones() {
+  window.overlay.toggleZones($('picker').getBoundingClientRect().top, state.editing); // CSS px; main applies the scale
 }
-
-function openList(filter) {
-  const q = fold(filter);
-  shown = state.zones.filter((z) => !q || fold(z.name).includes(q));
-  if (!shown.length) {
-    const li = document.createElement('li');
-    li.className = 'empty';
-    li.textContent = 'No zones match';
-    list.replaceChildren(li);
-  } else {
-    list.replaceChildren(...shown.map((z, i) => {
-      const li = document.createElement('li');
-      li.setAttribute('role', 'option');
-      li.dataset.idx = String(i);
-      const name = document.createElement('span');
-      name.textContent = z.name;
-      const act = document.createElement('small');
-      act.textContent = actLabel(z.act);
-      li.append(name, act);
-      return li;
-    }));
-  }
-  list.hidden = false;
-  search.setAttribute('aria-expanded', 'true');
-  setActive(shown.length ? 0 : -1);
-}
-
-function closeList() {
-  list.hidden = true;
-  search.setAttribute('aria-expanded', 'false');
-  activeIdx = -1;
-}
-
-function pick(zone) {
-  closeList();
-  if (!zone) return;
-  window.overlay.setEditZone(zone.name); // every box loads it via onEditZone
-}
-
-search.addEventListener('focus', () => { search.select(); openList(''); });
-search.addEventListener('input', () => openList(search.value));
-search.addEventListener('blur', () => { closeList(); search.value = state.editing || ''; });
-search.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowDown') {
-    e.preventDefault();
-    if (list.hidden) openList(search.value); else if (shown.length) setActive((activeIdx + 1) % shown.length);
-  } else if (e.key === 'ArrowUp') {
-    e.preventDefault();
-    if (shown.length) setActive((activeIdx - 1 + shown.length) % shown.length);
-  } else if (e.key === 'Enter') {
-    e.preventDefault();
-    if (!list.hidden) pick(shown[activeIdx]);
-  } else if (e.key === 'Escape') {
-    e.preventDefault();
-    closeList();
-    search.value = state.editing || '';
-  }
-});
-
-// mousedown (not click) so the input keeps focus and blur does not close the list first
-list.addEventListener('mousedown', (e) => {
-  const li = e.target.closest('li[data-idx]');
-  if (!li) return;
-  e.preventDefault();
-  pick(shown[Number(li.dataset.idx)]);
-});
-
-$('zoneToggle').addEventListener('mousedown', (e) => {
-  e.preventDefault();
-  if (list.hidden) { search.focus(); openList(''); } else { closeList(); }
-});
+search.readOnly = true;
+search.addEventListener('mousedown', (e) => { e.preventDefault(); toggleZones(); });
+$('zoneToggle').addEventListener('mousedown', (e) => { e.preventDefault(); toggleZones(); });
 
 // ----- formatting -----
 

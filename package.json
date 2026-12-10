@@ -19,6 +19,7 @@
       "preload-controls.js",
       "preload-weapon.js",
       "preload-profiles.js",
+      "preload-zones.js",
       "src/**",
       "renderer/**",
       "data/**",

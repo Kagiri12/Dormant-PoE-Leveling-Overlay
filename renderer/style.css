@@ -32,8 +32,7 @@ h1 { margin: 0; font: 600 21px/1.15 var(--serif); letter-spacing: 0.01em; }
 body[data-panel="objectives"] #boxTitle { display: none; }
 body:not([data-panel="objectives"]) #head,
 body:not([data-panel="objectives"]) #status,
-body:not([data-panel="objectives"]) #picker,
-body:not([data-panel="objectives"]) #zoneList { display: none; }
+body:not([data-panel="objectives"]) #picker { display: none; }
 body[data-panel="optional"] .list li { color: #cfc7b6; }
 body[data-panel="optional"] .list li::before { border: 1px solid var(--brass); }
 body[data-panel="objectives"] .list li::before { background: var(--brass); }
@@ -68,26 +67,14 @@ body.notes #panel { outline: 1px dashed var(--brass); outline-offset: -5px; }
   font: 600 14px var(--sans); color: var(--ink); background: rgba(0, 0, 0, 0.35);
   border: 1px solid var(--brass-dim); border-radius: 2px; outline: none;
 }
-#zoneSearch:focus { border-color: var(--brass); }
+#zoneSearch { cursor: pointer; text-overflow: ellipsis; }
+#zoneSearch:focus, #zoneSearch:hover { border-color: var(--brass); }
 #zoneToggle, #toolbar button {
   font: 600 12px var(--sans); color: var(--ink); background: transparent; cursor: pointer;
   border: 1px solid var(--brass-dim); border-radius: 2px; padding: 3px 9px;
 }
 #zoneToggle:hover, #toolbar button:hover, #toolbar button.on { border-color: var(--brass); }
 #toolbar button.on { background: rgba(199, 166, 106, 0.18); color: var(--brass); }
-
-/* In flow (not floating) so the auto-sized window grows to fit it. */
-#zoneList {
-  list-style: none; margin: 4px 0 0; padding: 0; max-height: 168px; overflow-y: auto;
-  background: rgba(10, 8, 7, 0.96); border: 1px solid var(--brass-dim); border-radius: 2px;
-}
-#zoneList[hidden] { display: none; }
-#zoneList li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 8px; cursor: pointer; }
-#zoneList li small { color: var(--ash); font-size: 11px; white-space: nowrap; }
-#zoneList li.active { background: rgba(199, 166, 106, 0.2); }
-#zoneList li.empty { color: var(--ash); cursor: default; }
-#zoneList::-webkit-scrollbar { width: 8px; }
-#zoneList::-webkit-scrollbar-thumb { background: var(--brass-dim); border-radius: 4px; }
 
 #toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 8px 0; }
 .colorgroup { display: inline-flex; gap: 2px; }
