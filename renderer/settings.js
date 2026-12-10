@@ -111,3 +111,7 @@ function showLog(p) {
 }
 document.getElementById('browse').addEventListener('click', async () => showLog((await window.settings.browseLog()).path));
 window.settings.getLogPath().then((r) => showLog(r.path));
+window.settings.getVersion().then((v) => {
+  document.getElementById('version').textContent = `Version ${v}`;
+  window.settings.fit();
+});
