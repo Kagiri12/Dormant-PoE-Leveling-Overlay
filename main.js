@@ -8,6 +8,7 @@ const { ProfileManager } = require('./src/profiles');
 const { WeaponTools } = require('./src/weaponTools');
 const { ZoneDb } = require('./src/zoneDb');
 
+const updates = require('./src/updater');
 const ctx = require('./src/main/ctx');
 const boxes = require('./src/main/boxes');
 const focus = require('./src/main/focus');
@@ -15,6 +16,8 @@ const mode = require('./src/main/mode');
 const settings = require('./src/main/settingsWindow');
 const tracking = require('./src/main/tracking');
 const tray = require('./src/main/tray');
+
+const UPDATE_CHECK_MS = 60 * 60 * 1000; // how often to look for a new release
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) app.quit();
@@ -59,7 +62,16 @@ app.whenReady().then(async () => {
   // (The settings file is written on this first start, so this only ever happens once.)
   if (ctx.config.isFirstRun) settings.open();
 
-  tray.runUpdateCheck(false); // silent unless a newer release exists
+  // Updates always download in the background: a check at startup, then every hour.
+  tray.runUpdateCheck(false);
+  setInterval(() => tray.runUpdateCheck(false), UPDATE_CHECK_MS).unref();
+});
+
+// Closing the overlay with an update waiting installs it and starts the overlay again.
+app.on('before-quit', (e) => {
+  if (!updates.shouldInstallOnQuit()) return;
+  e.preventDefault();
+  updates.installNow();
 });
 
 app.on('will-quit', () => {

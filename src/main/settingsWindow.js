@@ -72,6 +72,7 @@ ipcMain.on('hotkeys-suspend', (e, on) => {
 ipcMain.handle('settings-get', () => ctx.config.get('hotkeys'));
 
 ipcMain.handle('app-version', () => app.getVersion());
+ipcMain.handle('update-state', () => require('../updater').getState());
 
 ipcMain.handle('colors-get', () => (ctx.config.get('recentColors') || []).slice(0, 3));
 
