@@ -7,6 +7,8 @@ contextBridge.exposeInMainWorld('settings', {
   getLogPath: () => ipcRenderer.invoke('logpath-get'),
   browseLog: () => ipcRenderer.invoke('logpath-browse'),
   getCharacter: () => ipcRenderer.invoke('character-get'),
+  getVersion: () => ipcRenderer.invoke('app-version'),
+  getUpdateState: () => ipcRenderer.invoke('update-state'),
   suspend: (on) => ipcRenderer.send('hotkeys-suspend', on),
   fit: () => ipcRenderer.send('settings-fit'),
 });

@@ -47,10 +47,15 @@ function pick(zone) {
   if (zone) window.zones.pick(zone.name); // the window stays open; only the close button or Esc closes it
 }
 
-async function load() {
-  const zones = await window.zones.list();
-  all = zones.slice();
-  if (editing && !all.some((z) => z.name === editing)) all.unshift({ name: editing, act: null });
+const withEditing = (zones) => {
+  const list = zones.slice();
+  if (editing && !list.some((z) => z.name === editing)) list.unshift({ name: editing, act: null });
+  return list;
+};
+
+// The list is kept between openings, so it shows at once; this only refreshes it (zone data can be reloaded).
+async function refresh() {
+  all = withEditing(await window.zones.list());
   render();
 }
 
@@ -76,13 +81,16 @@ list.addEventListener('click', (e) => {
 });
 $('close').addEventListener('click', () => window.zones.close());
 
-let loaded = false;
+// The window is created once and only shown and hidden, so each opening arrives as a "fresh" state.
 window.zones.onState((s) => {
   editing = s.editing || null;
-  if (!loaded) { loaded = true; load(); } else { // zones may be added to `all` when the edited zone has no bundled data
-    if (editing && !all.some((z) => z.name === editing)) all.unshift({ name: editing, act: null });
-    render();
+  all = withEditing(all);
+  if (s.fresh) search.value = '';
+  render();
+  if (s.fresh) {
+    search.focus();
+    refresh();
   }
 });
 window.zones.ready();
-search.focus();
+refresh();

@@ -111,3 +111,8 @@ function showLog(p) {
 }
 document.getElementById('browse').addEventListener('click', async () => showLog((await window.settings.browseLog()).path));
 window.settings.getLogPath().then((r) => showLog(r.path));
+Promise.all([window.settings.getVersion(), window.settings.getUpdateState()]).then(([v, u]) => {
+  const pending = u && u.phase === 'ready' ? `. Update ${u.version} is ready: it installs when you close the overlay, which then restarts.` : '';
+  document.getElementById('version').textContent = `Version ${v}${pending}`;
+  window.settings.fit();
+});
